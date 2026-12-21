@@ -1078,7 +1078,7 @@ class HolenPage(QWidget):
         v = QVBoxLayout(w)
         v.setContentsMargins(28, 22, 28, 22)
         v.setSpacing(14)
-        v.addWidget(_h("ablegen"))
+        v.addWidget(_h(_("ablegen")))
         v.addWidget(_lead(_("Liegen Eingang und Rohdaten auf demselben NAS, wird direkt verschoben – das geht sofort. "
                           "Sonst wird jede Datei kopiert und per Prüfsumme mit dem Original verglichen.")))
         self.put_bar = QProgressBar()
@@ -1213,7 +1213,7 @@ class HolenPage(QWidget):
             + (_(" · {0} dubletten übersprungen").format(len(self._dup_skip)) if self._dup_skip else "")
         note = (_("Die Originale im Eingang werden verschoben – der Eingang ist danach leer.") if move
                 else _("Die Originale im Eingang bleiben erhalten."))
-        if not ConfirmDialog(self, "ablegen", summary, rows, note, _("ablegen →")).exec():
+        if not ConfirmDialog(self, _("ablegen"), summary, rows, note, _("ablegen →")).exec():
             return
         self.go(3)
         self.put_bar.setMaximum(len(jobs))
