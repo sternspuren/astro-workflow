@@ -27,11 +27,11 @@ Benötigt: [Siril](https://siril.org) 1.4+. Optional: [GraXpert](https://graxper
 ## Neue Version bauen
 
 1. `APP_VERSION` in `app/astro_workflow.py` hochsetzen.
-2. Tag setzen und hochladen, z. B. `git tag v3.1 && git push origin v3.1`.
+2. *Actions › build › Run workflow*, Haken bei **release** setzen, starten.
 3. GitHub baut Mac- und Windows-Version, startet beide einmal zum Selbsttest
-   (alle Phasen, beide Sprachen) und legt ein Release mit beiden ZIP-Dateien an.
+   (alle Phasen, beide Sprachen) und legt das Release v‹version› mit beiden ZIP-Dateien an.
 
-Ohne Tag: *Actions › build › Run workflow* – die Dateien liegen dann unter dem Lauf (»Artifacts«).
+Ohne Haken: nur bauen und testen – die Dateien liegen dann unter dem Lauf (»Artifacts«).
 
 ## Aufbau
 

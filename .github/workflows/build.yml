@@ -1,10 +1,15 @@
 # Baut Astro Workflow für macOS (Apple Silicon) und Windows.
-# Läuft nur, wenn du es willst: von Hand (Actions › build › Run workflow) oder bei einem
-# Versions-Tag wie v3.0 – dann entsteht zusätzlich ein Release mit beiden Downloads.
+# Läuft nur, wenn du es willst: Actions › build › Run workflow.
+# Mit Haken »release« entsteht zusätzlich ein Release v<APP_VERSION> mit beiden Downloads.
 name: build
 
 on:
   workflow_dispatch:
+    inputs:
+      release:
+        description: "Release mit beiden Downloads anlegen (Version aus app/astro_workflow.py)"
+        type: boolean
+        default: false
   push:
     tags: ["v*"]
 
@@ -100,15 +105,22 @@ jobs:
           retention-days: 30
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || inputs.release
     needs: build
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+      - name: Version lesen
+        id: ver
+        run: echo "version=$(sed -n 's/^APP_VERSION = "\(.*\)"/\1/p' app/astro_workflow.py)" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v4
         with:
           path: out
           merge-multiple: true
       - uses: softprops/action-gh-release@v2
         with:
+          tag_name: v${{ steps.ver.outputs.version }}
+          name: Astro Workflow ${{ steps.ver.outputs.version }}
+          target_commitish: ${{ github.sha }}
           files: out/*.zip
           generate_release_notes: true
