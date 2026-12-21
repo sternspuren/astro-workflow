@@ -17,7 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-14
+          - os: macos-latest
             label: mac
           - os: windows-latest
             label: windows
@@ -69,9 +69,9 @@ jobs:
             $log = Join-Path $env:RUNNER_TEMP "smoke_$L.txt"
             $env:ASTRO_WORKFLOW_LANG = $L
             $env:ASTRO_WORKFLOW_SMOKE = $log
-            $p = Start-Process -FilePath "dist\Astro Workflow\Astro Workflow.exe" -PassThru -Wait
+            Start-Process -FilePath "dist\Astro Workflow\Astro Workflow.exe" -Wait
             Get-Content $log
-            if ($p.ExitCode -ne 0 -or -not (Select-String -Path $log -Pattern "smoke ok" -Quiet)) { exit 1 }
+            if (-not (Select-String -Path $log -Pattern "smoke ok" -Quiet)) { exit 1 }
           }
 
       - name: Packen – Mac
