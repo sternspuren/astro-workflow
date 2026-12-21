@@ -87,6 +87,17 @@ def describe_path(p: str) -> tuple[str, str]:
 
 
 class SettingsDialog(QDialog):
+    def show_help(self):
+        import hilfe
+        if self._help is not None and self._help.isVisible():
+            self._help.close()
+            return
+        if self._help is None:
+            self._help = hilfe.HelpWindow(self.main, parent=self)
+        self._help.show_topic("einstellungen", -1, force=True)
+        self._help.show()
+        self._help.raise_()
+
     def __init__(self, main):
         super().__init__(main)
         self.main = main
@@ -108,7 +119,18 @@ class SettingsDialog(QDialog):
 
         h1 = QLabel(_("einstellungen"))
         h1.setObjectName("h1")
-        outer.addWidget(h1)
+        hrow = QHBoxLayout()
+        hrow.addWidget(h1)
+        hrow.addStretch(1)
+        hb = QPushButton("?")
+        hb.setToolTip(_("Hilfe zu den Einstellungen (F1)"))
+        hb.setFixedWidth(40)
+        hb.clicked.connect(self.show_help)
+        hrow.addWidget(hb)
+        outer.addLayout(hrow)
+        import hilfe
+        hilfe.install_shortcuts(self, self.show_help)
+        self._help = None
         lead = QLabel(_("Vier Orte mit klaren Aufgaben: Neue Aufnahmen kommen in den Eingang, werden sicher in den "
                       "Rohdaten auf dem NAS abgelegt, bearbeitet wird im Arbeitsvorrat auf dem Mac – und was "
                       "fertig ist, kommt ins Archiv."))

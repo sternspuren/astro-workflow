@@ -13,6 +13,7 @@ with open(os.path.join(APP, "astro_workflow.py"), encoding="utf-8") as fh:
 
 datas = [(os.path.join(APP, "fonts"), "fonts"),
          (os.path.join(APP, "lang"), "lang"),
+         (os.path.join(APP, "help"), "help"),
          (os.path.join(APP, "icon.png"), ".")]
 datas += copy_metadata("xisf")          # xisf liest beim Import seine eigene Versionsnummer
 

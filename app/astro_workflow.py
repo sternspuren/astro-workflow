@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from i18n import _
+import hilfe
 import plat
 
 import dialogs
@@ -39,7 +40,7 @@ from teilen import SharePage
 from settings_page import Config, SettingsDialog
 
 APP_NAME = _("Astro Workflow")
-APP_VERSION = "3.0"
+APP_VERSION = "3.1"
 
 
 # =================================================================================
@@ -850,11 +851,25 @@ class MainWindow(QMainWindow):
         self.bg_btn.clicked.connect(self._bg_menu)
         hl.addWidget(self.bg_btn)
         hl.addSpacing(14)
+        self.help_btn = QPushButton("?")
+        self.help_btn.setObjectName("phase")
+        self.help_btn.setToolTip(_("Hilfe zu diesem Bereich (F1)"))
+        self.help_btn.setCursor(Qt.PointingHandCursor)
+        self.help_btn.clicked.connect(self.toggle_help)
+        hl.addWidget(self.help_btn)
         gear = QPushButton(_("einstellungen"))
         gear.setObjectName("phase")
         gear.clicked.connect(self.open_settings)
         hl.addWidget(gear)
         v.addWidget(header)
+        self.help_win = None
+        self._help_topic_override = ""
+        self._help_last = ("", -1)
+        self._help_timer = QTimer(self)
+        self._help_timer.setInterval(400)
+        self._help_timer.timeout.connect(self._help_sync)
+        self._help_timer.start()
+        hilfe.install_shortcuts(self, self.toggle_help)
 
         split = QSplitter(Qt.Vertical)
         split.setHandleWidth(1)
@@ -957,6 +972,41 @@ class MainWindow(QMainWindow):
         self.phase_btns[i].setChecked(True)
         self.pages.setCurrentIndex(i)
         self.settings.setValue("ui/phase", i)
+        self._help_sync()
+
+    # ---------------------------------------------------------------- Hilfe
+    def _help_where(self) -> tuple[str, int]:
+        if self._help_topic_override:
+            return self._help_topic_override, -1
+        i = self.pages.currentIndex()
+        page = self.pages.currentWidget()
+        steps = getattr(page, "steps", None)
+        return PHASES[i], (steps.current() if steps is not None else -1)
+
+    def toggle_help(self, topic: str = ""):
+        if self.help_win is not None and self.help_win.isVisible() and not topic:
+            self.help_win.close()
+            return
+        if self.help_win is None:
+            self.help_win = hilfe.HelpWindow(self)
+            if not self.settings.value("ui/help_geometry"):
+                g = self.geometry()
+                self.help_win.move(g.right() - self.help_win.width() - 30, g.top() + 70)
+        self._help_topic_override = topic if isinstance(topic, str) else ""
+        where = self._help_where()
+        self.help_win.show_topic(*where, force=True)
+        self.help_win.show()
+        self.help_win.raise_()
+        self._help_last = where
+
+    def _help_sync(self):
+        """Läuft regelmäßig, solange die Hilfe offen ist: folgt Phase und Schritt."""
+        if self.help_win is None or not self.help_win.isVisible() or self._help_topic_override:
+            return
+        where = self._help_where()
+        if where != self._help_last:
+            self._help_last = where
+            self.help_win.show_topic(*where)
 
     def first_start(self):
         dialogs.info(self, _("willkommen"), _("Bitte lege zuerst fest, wo der Eingang und die Rohdaten auf dem NAS "
@@ -1089,9 +1139,12 @@ def _smoke(app, w):
     ok = True
     try:
         import astropy.io.fits, scipy.ndimage, tifffile, xisf, send2trash, numpy   # noqa: F401
+        w.toggle_help()
         for i in range(len(PHASES)):
             w.set_phase(i)
             app.processEvents()
+            w._help_sync()
+            assert w.help_win.sections > 0, f"hilfe fehlt: {PHASES[i]}"
         dlg = SettingsDialog(w)                 # nicht modal: nur aufbauen und wieder schließen
         dlg.show()
         app.processEvents()

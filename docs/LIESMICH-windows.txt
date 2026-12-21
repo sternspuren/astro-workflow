@@ -1,4 +1,4 @@
-Astro Workflow 3.0 – Windows 10/11 (64 bit)
+Astro Workflow 3.1 – Windows 10/11 (64 bit)
 ===========================================
 
 Installation
@@ -20,6 +20,7 @@ Beim ersten Start fragt die App nach den Speicherorten (einstellungen):
 - arbeitsvorrat:  lokal auf der SSD, hier wird gearbeitet
 - archiv:         abgeschlossene Projekte
 Sprache: einstellungen › sprache (Deutsch / English), gilt nach Neustart.
+Hilfe: »?« oben rechts oder F1 – zeigt die Anleitung zum gerade gewählten Schritt.
 
 Ordnerstruktur in den Rohdaten
   10_objekte/<objekt>/rohdaten/<nacht>_<gerät>/lights_<filter>/
@@ -40,6 +41,7 @@ English
 Needs Siril 1.4+ (siril.org). Optional: GraXpert, RC-Astro (BXT/NXT/SXT) – missing tools are
 simply skipped. On first start the app asks for its folders (inbox, raw data, working set,
 archive). Language: settings › language (Deutsch / English), takes effect after a restart.
+Help: »?« at the top right or F1 – shows the guide for the step you are on.
 
 Install: copy the »Astro Workflow« folder somewhere permanent and run »Astro Workflow.exe«.
 SmartScreen warns on first start (unsigned): »More info« → »Run anyway«.

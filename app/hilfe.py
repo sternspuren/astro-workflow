@@ -1,0 +1,173 @@
+"""Hilfe: ein »?« in der Kopfzeile öffnet ein Fenster mit der Anleitung zur aktuellen Phase.
+
+Die Texte liegen als einfache Markdown-Dateien in help/<sprache>/<phase>.md:
+  # Überschrift der Phase
+  Einleitung …
+  ## 1 · erster Schritt          ← Abschnitt Nr. 1 gehört zum 1. Schritt links
+  …
+Das Fenster bleibt offen, folgt der Phase und dem gewählten Schritt und springt zum
+passenden Abschnitt. Fehlt eine englische Datei, wird die deutsche gezeigt.
+"""
+from __future__ import annotations
+
+import html
+import os
+import re
+
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QKeySequence, QShortcut
+from PySide6.QtWidgets import QDialog, QHBoxLayout, QLabel, QPushButton, QTextBrowser, QVBoxLayout
+
+import i18n
+import plat
+import theme
+from i18n import _
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+TOPICS = ["holen", "sichten", "stacken", "bearbeiten", "teilen", "einstellungen"]
+
+
+def help_file(topic: str) -> str:
+    for lang in (i18n.lang(), "de"):
+        p = os.path.join(HERE, "help", lang, f"{topic}.md")
+        if os.path.isfile(p):
+            return p
+    return ""
+
+
+def _inline(text: str) -> str:
+    t = html.escape(text, quote=False)
+    t = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", t)
+    t = re.sub(r"(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])", r"<i>\1</i>", t)
+    t = re.sub(r"`(.+?)`", rf"<span style='font-family:{plat.mono_font()}; color:{theme.GOLD_HELL};'>\1</span>", t)
+    t = re.sub(r"\[(.+?)\]\((https?://[^)]+)\)", rf"<a href='\2' style='color:{theme.GOLD};'>\1</a>", t)
+    return t
+
+
+def to_html(md: str) -> tuple[str, int]:
+    """Kleines Markdown → HTML (Überschriften, Absätze, Listen, fett/kursiv, Code, Links).
+    Gibt außerdem die Zahl der Abschnitte (##) zurück; jeder bekommt den Anker s1, s2, …"""
+    out, para, items = [], [], []
+    n = 0
+
+    def flush():
+        if para:
+            out.append(f"<p>{_inline(' '.join(para))}</p>")
+            para.clear()
+        if items:
+            out.append("<ul>" + "".join(f"<li>{_inline(i)}</li>" for i in items) + "</ul>")
+            items.clear()
+
+    for raw in md.splitlines():
+        line = raw.rstrip()
+        if not line.strip():
+            flush()
+            continue
+        if line.startswith("## "):
+            flush()
+            n += 1
+            out.append(f"<a name='s{n}'></a><h2>{_inline(line[3:])}</h2>")
+        elif line.startswith("# "):
+            flush()
+            out.append(f"<h1>{_inline(line[2:])}</h1>")
+        elif line.startswith("### "):
+            flush()
+            out.append(f"<h3>{_inline(line[4:])}</h3>")
+        elif re.match(r"^\s*[-•] ", line):
+            if para:
+                flush()
+            items.append(re.sub(r"^\s*[-•] ", "", line))
+        elif items and raw.startswith("  "):
+            items[-1] += " " + line.strip()          # Fortsetzung eines Listenpunkts
+        else:
+            if items:
+                flush()
+            para.append(line.strip())
+    flush()
+    return "\n".join(out), n
+
+
+CSS = f"""
+h1 {{ font-family: '{theme.DISPLAY}'; font-size: 20px; font-weight: normal; color: {theme.TEXT}; margin-bottom: 6px; }}
+h2 {{ font-family: '{theme.DISPLAY}'; font-size: 15px; font-weight: normal; color: {theme.GOLD}; margin-top: 22px; }}
+h3 {{ font-size: 14px; font-weight: 600; color: {theme.GOLD_HELL}; margin-top: 12px; }}
+p {{ font-size: 14px; line-height: 140%; color: {theme.TEXT}; }}
+li {{ font-size: 14px; line-height: 125%; color: {theme.TEXT}; margin-bottom: 5px; }}
+ul {{ margin-left: 0px; -qt-list-indent: 1; }}
+"""
+
+
+class HelpWindow(QDialog):
+    """Nicht-modales Hilfefenster neben dem Hauptfenster."""
+
+    def __init__(self, main, parent=None):
+        super().__init__(parent or main)
+        self.main = main
+        self.setWindowTitle(_("hilfe"))
+        self.setModal(False)
+        self.setWindowFlag(Qt.Tool, True)            # bleibt vor dem Hauptfenster, eigene Größe
+        self.resize(480, 720)
+        v = QVBoxLayout(self)
+        v.setContentsMargins(22, 18, 22, 16)
+        v.setSpacing(10)
+        top = QHBoxLayout()
+        self.title = QLabel("")
+        self.title.setObjectName("gesperrt")
+        top.addWidget(self.title)
+        top.addStretch(1)
+        self.follow = QPushButton(_("folgt dem schritt"))
+        self.follow.setObjectName("toggle")
+        self.follow.setCheckable(True)
+        self.follow.setChecked(True)
+        self.follow.setToolTip(_("Springt automatisch zum Abschnitt des gerade gewählten Schritts."))
+        top.addWidget(self.follow)
+        v.addLayout(top)
+        self.view = QTextBrowser()
+        self.view.setOpenExternalLinks(True)
+        self.view.document().setDefaultStyleSheet(CSS)
+        self.view.setStyleSheet(f"QTextBrowser {{ background: {theme.NACHT_2}; border: 1px solid {theme.LINIE}; "
+                                f"border-radius: 10px; padding: 10px 14px; }}")
+        v.addWidget(self.view, 1)
+        row = QHBoxLayout()
+        hint = QLabel(_("F1 öffnet und schließt die Hilfe"))
+        hint.setObjectName("hint")
+        row.addWidget(hint)
+        row.addStretch(1)
+        close = QPushButton(_("schließen"))
+        close.clicked.connect(self.close)
+        row.addWidget(close)
+        v.addLayout(row)
+        self.topic = ""
+        self.sections = 0
+        sc = QShortcut(QKeySequence(Qt.Key_F1), self)
+        sc.activated.connect(self.close)
+        if geo := main.settings.value("ui/help_geometry"):
+            self.restoreGeometry(geo)
+
+    def show_topic(self, topic: str, step: int = -1, force: bool = False):
+        """topic = Phase oder »einstellungen«, step = Index des Schritts links (0 = erster)."""
+        if topic != self.topic:
+            self.topic = topic
+            path = help_file(topic)
+            if path:
+                with open(path, encoding="utf-8") as fh:
+                    body, self.sections = to_html(fh.read())
+            else:
+                body, self.sections = f"<p>{_('Zu diesem Bereich gibt es noch keine Hilfe.')}</p>", 0
+            self.view.setHtml(body)
+            self.title.setText(i18n.spaced(_(topic)))
+        if step >= 0 and step < self.sections and (force or self.follow.isChecked()):
+            self.view.scrollToAnchor(f"s{step + 1}")
+        elif step < 0 and force:
+            self.view.verticalScrollBar().setValue(0)
+
+    def closeEvent(self, e):
+        self.main.settings.setValue("ui/help_geometry", self.saveGeometry())
+        super().closeEvent(e)
+
+
+def install_shortcuts(widget, toggle):
+    """F1 in diesem Fenster öffnet/schließt die Hilfe."""
+    sc = QShortcut(QKeySequence(Qt.Key_F1), widget)
+    sc.setContext(Qt.WindowShortcut)
+    sc.activated.connect(toggle)
