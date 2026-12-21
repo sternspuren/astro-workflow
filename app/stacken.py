@@ -50,21 +50,39 @@ def stack_facts(path: str) -> tuple[int, float]:
         return 0, 0.0
 
 
-def export_stack(src: str, dst: str, stretch: bool = True) -> None:
-    """FITS kopieren, TIFF 16 bit linear oder JPG mit Auto-Stretch je Farbkanal."""
-    if dst.lower().endswith(".fit"):
-        shutil.copy2(src, dst)
-        return
+def _read_stack(src: str):
+    """Stack lesen: (h, w) oder (h, w, 3), Werte 0–1, Zeilen von oben (FITS zählt von unten)."""
     from astropy.io import fits
     import numpy as np
     data = np.asarray(fits.getdata(src), dtype=np.float32)
     if data.ndim == 3:
         data = np.moveaxis(data, 0, -1)                 # (3, h, w) → (h, w, 3)
     data = np.nan_to_num(data)
-    hi = float(data.max())
-    if hi > 1.5:                                        # 16-bit-Werte statt 0–1
+    if float(data.max()) > 1.5:                         # 16-bit-Werte statt 0–1
         data = data / 65535.0
-    data = np.flipud(np.clip(data, 0.0, 1.0))           # FITS zählt Zeilen von unten
+    return np.flipud(np.clip(data, 0.0, 1.0))
+
+
+def stretched_rgb(data):
+    """Auto-Stretch je Farbkanal → uint8 (h, w, 3), zusammenhängend im Speicher."""
+    import numpy as np
+    chans = [data[..., c] for c in range(data.shape[2])] if data.ndim == 3 else [data]
+    out = []
+    for ch in chans:
+        med = float(np.median(ch))
+        mad = float(np.median(np.abs(ch - med)))
+        c0, m = imaging.stf_params(med, mad)
+        out.append(imaging.stretch_to_uint8(np.ascontiguousarray(ch), c0, m))
+    return np.ascontiguousarray(np.stack(out * (3 if len(out) == 1 else 1), axis=-1))
+
+
+def export_stack(src: str, dst: str, stretch: bool = True) -> None:
+    """FITS kopieren, TIFF 16 bit linear oder JPG mit Auto-Stretch je Farbkanal."""
+    if dst.lower().endswith(".fit"):
+        shutil.copy2(src, dst)
+        return
+    import numpy as np
+    data = _read_stack(src)
     if dst.lower().endswith((".tif", ".tiff")):
         import tifffile
         tifffile.imwrite(dst, (data * 65535.0 + 0.5).astype(np.uint16), photometric="rgb" if data.ndim == 3 else None)
@@ -72,19 +90,8 @@ def export_stack(src: str, dst: str, stretch: bool = True) -> None:
     if not stretch:                                     # schon gestreckt: direkt als 8 bit
         rgb = data if data.ndim == 3 else np.stack([data] * 3, axis=-1)
         rgb = np.ascontiguousarray((rgb * 255 + 0.5).astype(np.uint8))
-        h, w, _x = rgb.shape
-        img = QImage(rgb.data, w, h, 3 * w, QImage.Format_RGB888)
-        if not img.save(dst, "JPG", 92):
-            raise OSError(_("JPG konnte nicht geschrieben werden"))
-        return
-    chans = [data[..., c] for c in range(data.shape[2])] if data.ndim == 3 else [data]
-    out = []
-    for ch in chans:
-        med = float(np.median(ch))
-        mad = float(np.median(np.abs(ch - med)))
-        c0, m = imaging.stf_params(med, mad)
-        out.append(imaging.stretch_to_uint8(ch.copy(), c0, m))
-    rgb = np.ascontiguousarray(np.stack(out * (3 if len(out) == 1 else 1), axis=-1))
+    else:
+        rgb = stretched_rgb(data)
     h, w, _x = rgb.shape
     img = QImage(rgb.data, w, h, 3 * w, QImage.Format_RGB888)
     if not img.save(dst, "JPG", 92):
@@ -507,13 +514,12 @@ class StackPage(QWidget):
         p = it.data(Qt.UserRole)
         try:
             img = imaging.load_image(p)
+            rgb = stretched_rgb(_read_stack(p))         # in farbe und richtig herum, wie beim speichern als jpg
         except Exception as e:
             self.caption.setText(_("nicht lesbar: {0}").format(e))
             return
-        c0, m = imaging.stf_params(img.median, img.mad)
-        data = imaging.stretch_to_uint8(img.mono, c0, m)
-        hgt, w = data.shape
-        self.view.set_pixmap(QPixmap.fromImage(QImage(data.data, w, hgt, w, QImage.Format_Grayscale8).copy()))
+        hgt, w, _x = rgb.shape
+        self.view.set_pixmap(QPixmap.fromImage(QImage(rgb.data, w, hgt, 3 * w, QImage.Format_RGB888).copy()))
         cnt, live = stack_facts(p)
         extra = (_("{0} bilder · ").format(cnt) if cnt else "") + (_("{0} belichtung · ").format(fmt_live(live)) if live else "")
         self.caption.setText(_("{0}\n{1}{2} × {3} px · {4} · vorschau mit auto-stretch").format(os.path.basename(p), extra, img.width, img.height, _("farbe") if img.channels == 3 else _("mono")))

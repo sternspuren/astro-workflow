@@ -19,7 +19,7 @@ Mit **abbrechen** hältst du Siril an. Die Originale werden dabei nie verändert
 
 ## 3 · ergebnis
 
-Die fertigen Stacks des Projekts mit Bildzahl und Gesamtbelichtung.
+Die fertigen Stacks des Projekts mit Bildzahl und Gesamtbelichtung. Die Vorschau ist farbig und automatisch gestreckt – der Stack selbst bleibt linear.
 
 - **speichern unter …** als FITS 32 bit (Original, linear), TIFF 16 bit (linear, zum Weiterbearbeiten) oder JPG (automatisch gestreckt, zum Ansehen).
 - **im Finder** öffnet den Ordner.
