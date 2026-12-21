@@ -21,6 +21,6 @@ Siril works in stages: link frames, find stars and register, apply registration,
 
 The project's finished stacks with frame count and total exposure.
 
-- **save as …** FITS (unchanged), TIFF 16 bit or JPG (both stretched automatically, for viewing).
+- **save as …** FITS 32 bit (original, linear), TIFF 16 bit (linear, for further processing) or JPG (stretched automatically, for viewing).
 - **in finder** opens the folder.
 - **next: process →** takes the stack over.

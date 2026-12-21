@@ -21,6 +21,6 @@ Mit **abbrechen** hältst du Siril an. Die Originale werden dabei nie verändert
 
 Die fertigen Stacks des Projekts mit Bildzahl und Gesamtbelichtung.
 
-- **speichern unter …** als FITS (unverändert), TIFF 16 bit oder JPG (beide automatisch gestreckt, zum Ansehen).
+- **speichern unter …** als FITS 32 bit (Original, linear), TIFF 16 bit (linear, zum Weiterbearbeiten) oder JPG (automatisch gestreckt, zum Ansehen).
 - **im Finder** öffnet den Ordner.
 - **weiter: bearbeiten →** übernimmt den Stack.
