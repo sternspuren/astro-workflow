@@ -1091,5 +1091,6 @@
  "✖ {0}  (protokoll: {1})": "✖ {0}  (log: {1})",
  "✖ {0} ist beschädigt – Aufnahmen im Teleskop bitte noch nicht löschen. Details im Protokoll.": "✖ {0} is damaged – please do not delete the captures in the telescope yet. Details in the log.",
  "❚❚ Anhalten": "❚❚ Pause",
- "ablegen": "store"
+ "ablegen": "store",
+ "▶ video zu diesem schritt": "▶ video for this step"
 }

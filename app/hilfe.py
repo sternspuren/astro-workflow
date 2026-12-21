@@ -29,6 +29,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TOPICS = ["holen", "sichten", "stacken", "bearbeiten", "teilen", "einstellungen"]
 
 
+REPO = "https://github.com/sternspuren/astro-workflow"
+SITE = "https://sternspuren.com"
+# Erklärvideos je Phase: Zahl der Schritte, zu denen es schon einen Clip gibt (Schritt 1 … n).
+VIDEOS = {"holen": 4}
+
+
 def help_file(topic: str) -> str:
     for lang in (i18n.lang(), "de"):
         p = os.path.join(HERE, "help", lang, f"{topic}.md")
@@ -46,9 +52,15 @@ def _inline(text: str) -> str:
     return t
 
 
-def to_html(md: str) -> tuple[str, int]:
+def video_url(topic: str, step: int) -> str:
+    """Feste Kurzadresse auf sternspuren.com; die Webseite leitet zum passenden Clip weiter."""
+    return f"{SITE}/aw/hilfe/{topic}/{step}?lang={i18n.lang()}"
+
+
+def to_html(md: str, topic: str = "") -> tuple[str, int]:
     """Kleines Markdown → HTML (Überschriften, Absätze, Listen, fett/kursiv, Code, Links).
-    Gibt außerdem die Zahl der Abschnitte (##) zurück; jeder bekommt den Anker s1, s2, …"""
+    Gibt außerdem die Zahl der Abschnitte (##) zurück; jeder bekommt den Anker s1, s2, …
+    Gibt es zum Abschnitt ein Erklärvideo (VIDEOS), steht darunter ein Link dorthin."""
     out, para, items = [], [], []
     n = 0
 
@@ -69,6 +81,9 @@ def to_html(md: str) -> tuple[str, int]:
             flush()
             n += 1
             out.append(f"<a name='s{n}'></a><h2>{_inline(line[3:])}</h2>")
+            if n <= VIDEOS.get(topic, 0):
+                out.append(f"<p><a href='{video_url(topic, n)}' style='color:{theme.GOLD}; text-decoration:none;'>"
+                           f"{html.escape(_('▶ video zu diesem schritt'))}</a></p>")
         elif line.startswith("# "):
             flush()
             out.append(f"<h1>{_inline(line[2:])}</h1>")
@@ -153,7 +168,7 @@ class HelpWindow(QDialog):
             path = help_file(topic)
             if path:
                 with open(path, encoding="utf-8") as fh:
-                    body, self.sections = to_html(fh.read())
+                    body, self.sections = to_html(fh.read(), topic)
             else:
                 body, self.sections = f"<p>{_('Zu diesem Bereich gibt es noch keine Hilfe.')}</p>", 0
             self.view.setHtml(body)
@@ -176,8 +191,6 @@ def install_shortcuts(widget, toggle):
 
 
 # ---------------------------------------------------------------------------- Über
-REPO = "https://github.com/sternspuren/astro-workflow"
-SITE = "https://sternspuren.com"
 
 
 def _find(name: str) -> str:
