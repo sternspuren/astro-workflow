@@ -117,6 +117,13 @@ jobs:
         with:
           path: out
           merge-multiple: true
+      - name: Feste Dateinamen für die Webseite
+        # …/releases/latest/download/Astro-Workflow-mac.zip zeigt so immer auf die neueste Version
+        run: |
+          cd out
+          mv Astro-Workflow-*-mac.zip Astro-Workflow-mac.zip
+          mv Astro-Workflow-*-windows.zip Astro-Workflow-windows.zip
+          ls -la
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.ver.outputs.version }}

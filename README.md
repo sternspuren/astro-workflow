@@ -17,7 +17,10 @@ Oberfläche auf Deutsch und Englisch (einstellungen › sprache).
 
 ## Herunterladen
 
-Fertige Versionen für **macOS (Apple Silicon)** und **Windows** stehen unter **Releases**.
+Fertige Versionen für **macOS (Apple Silicon)** und **Windows** stehen unter **Releases** –
+oder direkt die jeweils neueste Version:
+[Mac](https://github.com/sternspuren/astro-workflow/releases/latest/download/Astro-Workflow-mac.zip) ·
+[Windows](https://github.com/sternspuren/astro-workflow/releases/latest/download/Astro-Workflow-windows.zip)
 Installationshinweise liegen jeweils als »Bitte zuerst lesen.txt« bei
 ([Mac](docs/LIESMICH-mac.txt) · [Windows](docs/LIESMICH-windows.txt)).
 
