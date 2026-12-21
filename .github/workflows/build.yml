@@ -1,0 +1,114 @@
+# Baut Astro Workflow für macOS (Apple Silicon) und Windows.
+# Läuft nur, wenn du es willst: von Hand (Actions › build › Run workflow) oder bei einem
+# Versions-Tag wie v3.0 – dann entsteht zusätzlich ein Release mit beiden Downloads.
+name: build
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-14
+            label: mac
+          - os: windows-latest
+            label: windows
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: app/requirements.txt
+
+      - name: Abhängigkeiten
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r app/requirements.txt pyinstaller
+
+      - name: Version lesen
+        id: ver
+        shell: bash
+        run: |
+          v=$(sed -n 's/^APP_VERSION = "\(.*\)"/\1/p' app/astro_workflow.py)
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "Astro Workflow $v"
+
+      - name: Bauen
+        run: pyinstaller packaging/astro_workflow.spec --noconfirm --distpath dist --workpath build
+
+      - name: Selbsttest (alle Phasen, beide Sprachen) – Mac
+        if: matrix.label == 'mac'
+        shell: bash
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          for L in de en; do
+            ASTRO_WORKFLOW_LANG=$L ASTRO_WORKFLOW_SMOKE="$RUNNER_TEMP/smoke_$L.txt" \
+              "dist/Astro Workflow.app/Contents/MacOS/Astro Workflow" || { cat "$RUNNER_TEMP/smoke_$L.txt"; exit 1; }
+            grep "smoke ok" "$RUNNER_TEMP/smoke_$L.txt"
+          done
+
+      - name: Selbsttest (alle Phasen, beide Sprachen) – Windows
+        if: matrix.label == 'windows'
+        shell: pwsh
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          foreach ($L in "de", "en") {
+            $log = Join-Path $env:RUNNER_TEMP "smoke_$L.txt"
+            $env:ASTRO_WORKFLOW_LANG = $L
+            $env:ASTRO_WORKFLOW_SMOKE = $log
+            $p = Start-Process -FilePath "dist\Astro Workflow\Astro Workflow.exe" -PassThru -Wait
+            Get-Content $log
+            if ($p.ExitCode -ne 0 -or -not (Select-String -Path $log -Pattern "smoke ok" -Quiet)) { exit 1 }
+          }
+
+      - name: Packen – Mac
+        if: matrix.label == 'mac'
+        shell: bash
+        run: |
+          mkdir -p out
+          cp docs/LIESMICH-mac.txt "dist/Bitte zuerst lesen.txt"
+          cd dist
+          ditto -c -k --keepParent "Astro Workflow.app" "../out/Astro-Workflow-${{ steps.ver.outputs.version }}-mac.zip"
+          cd ..
+          (cd dist && zip -q "../out/Astro-Workflow-${{ steps.ver.outputs.version }}-mac.zip" "Bitte zuerst lesen.txt")
+
+      - name: Packen – Windows
+        if: matrix.label == 'windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force out | Out-Null
+          Copy-Item docs\LIESMICH-windows.txt "dist\Astro Workflow\Bitte zuerst lesen.txt"
+          Compress-Archive -Path "dist\Astro Workflow" -DestinationPath "out\Astro-Workflow-${{ steps.ver.outputs.version }}-windows.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Astro-Workflow-${{ steps.ver.outputs.version }}-${{ matrix.label }}
+          path: out/*.zip
+          retention-days: 30
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: out/*.zip
+          generate_release_notes: true

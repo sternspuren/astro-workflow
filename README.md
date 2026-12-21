@@ -1,0 +1,47 @@
+# Astro Workflow
+
+Vom Rohbild zum fertigen Astrofoto – in fünf Phasen:
+**holen › sichten › stacken › bearbeiten › teilen**
+
+*From raw frames to the finished astrophoto – import › review › stack › process › share.*
+
+| Phase | Was passiert |
+|---|---|
+| holen | Eingang und ZIPs prüfen, Aufnahmen erkennen (FITS-Kopf), nach Objekt/Nacht/Filter ablegen, Dubletten erkennen |
+| sichten | mit Siril kalibrieren, optional BlurXTerminator, grob und fein aussortieren (Blink, Sternmessung) |
+| stacken | Siril, je Filter ein Stack über mehrere Nächte |
+| bearbeiten | zuschneiden, Gradient (GraXpert), Farbe (SPCC), schärfen, Sterne trennen, entrauschen, strecken, Kurven mit Masken, Sterne einsetzen – als wiederholbares Rezept |
+| teilen | Fotos-Mediathek (Mac), Webseite und Druck – mit eingebetteten Angaben |
+
+Oberfläche auf Deutsch und Englisch (einstellungen › sprache).
+
+## Herunterladen
+
+Fertige Versionen für **macOS (Apple Silicon)** und **Windows** stehen unter **Releases**.
+Installationshinweise liegen jeweils als »Bitte zuerst lesen.txt« bei
+([Mac](docs/LIESMICH-mac.txt) · [Windows](docs/LIESMICH-windows.txt)).
+
+Benötigt: [Siril](https://siril.org) 1.4+. Optional: [GraXpert](https://graxpert.com),
+[RC-Astro](https://www.rc-astro.com) (BXT, NXT, SXT) – fehlt eines, wird der Schritt übersprungen.
+
+## Neue Version bauen
+
+1. `APP_VERSION` in `app/astro_workflow.py` hochsetzen.
+2. Tag setzen und hochladen, z. B. `git tag v3.1 && git push origin v3.1`.
+3. GitHub baut Mac- und Windows-Version, startet beide einmal zum Selbsttest
+   (alle Phasen, beide Sprachen) und legt ein Release mit beiden ZIP-Dateien an.
+
+Ohne Tag: *Actions › build › Run workflow* – die Dateien liegen dann unter dem Lauf (»Artifacts«).
+
+## Aufbau
+
+```
+app/          Quellcode (Python, PySide6)
+app/lang/     Übersetzungen (en.json – Schlüssel sind die deutschen Texte)
+app/fonts/    Michroma, Saira (SIL Open Font License)
+app/plat.py   alles, was zwischen macOS und Windows verschieden ist
+packaging/    PyInstaller-Rezept und Symbole
+docs/         Anleitungen, die den Downloads beiliegen
+```
+
+Lokal starten: `pip install -r app/requirements.txt` und `python app/astro_workflow.py`.

@@ -1,0 +1,43 @@
+Astro Workflow 3.0 – macOS (Apple Silicon)
+==========================================
+
+Installation
+1. »Astro Workflow.app« in den Ordner »Programme« ziehen (alte Version ersetzen).
+   Python oder sonst etwas muss nicht installiert sein – alles steckt in der App.
+2. Die App ist (noch) nicht bei Apple beglaubigt. Beim ersten Start deshalb:
+   Rechtsklick auf die App → »Öffnen« → »Öffnen«. Klappt das nicht (macOS 15):
+   Systemeinstellungen › Datenschutz & Sicherheit › ganz unten »Trotzdem öffnen«.
+   Danach startet sie normal per Doppelklick.
+
+Was du brauchst
+- Siril 1.4 oder neuer (siril.org) – Pflicht: kalibrieren, stacken, Farbkalibrierung
+- optional GraXpert (graxpert.com) – Gradient entfernen
+- optional RC-Astro (BlurXTerminator, NoiseXTerminator, StarXTerminator, mit Lizenz)
+Fehlt ein optionales Programm, überspringt die App den Schritt einfach.
+
+Beim ersten Start fragt die App nach den Speicherorten (einstellungen):
+- eingang:        hierher kommen neue Aufnahmen (z. B. von NINA)
+- rohdaten:       alle Aufnahmen je Objekt und Nacht – die Sicherung (gern auf dem NAS)
+- arbeitsvorrat:  lokal auf der SSD, hier wird gearbeitet
+- archiv:         abgeschlossene Projekte
+Sprache: einstellungen › sprache (Deutsch / English), gilt nach Neustart.
+
+Ordnerstruktur in den Rohdaten
+  10_objekte/<objekt>/rohdaten/<nacht>_<gerät>/lights_<filter>/
+                                              flats_<filter>/  flatdarks_<filter>/
+  20_kalibrierung/<kamera>/darks/g<gain>_o<offset>_<modus>_<temp>c_<belichtung>s/
+  20_kalibrierung/<kamera>/bias/g<gain>_o<offset>_<modus>_<temp>c/
+  Nacht = Datum des Abends (Ortszeit am Teleskop), Grenze einstellbar (Standard 12 Uhr).
+
+Protokoll: ~/Library/Logs/Astro Workflow.log (Start und Programmfehler)
+Schriften: Michroma und Saira (SIL Open Font License)
+
+English
+-------
+Needs Siril 1.4+ (siril.org). Optional: GraXpert, RC-Astro (BXT/NXT/SXT) – missing tools are
+simply skipped. On first start the app asks for its folders (inbox, raw data, working set,
+archive). Language: settings › language (Deutsch / English), takes effect after a restart.
+
+Install: drag the app into Applications. First start: right-click → Open (the app is not
+notarized yet); on macOS 15 use System Settings › Privacy & Security › »Open Anyway«.
+Log: ~/Library/Logs/Astro Workflow.log

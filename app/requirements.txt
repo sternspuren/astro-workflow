@@ -1,0 +1,7 @@
+PySide6>=6.6
+numpy
+astropy
+tifffile
+xisf
+send2trash
+scipy
