@@ -1,3 +1,5 @@
+# Astro Workflow – Copyright (C) 2026 Holger Cleve · https://sternspuren.com
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Einheitliche Dialoge im Stil der App (sternspuren): Überschrift, Text, eigene Knöpfe.
 
 Benutzung:

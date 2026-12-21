@@ -1,3 +1,5 @@
+# Astro Workflow – Copyright (C) 2026 Holger Cleve · https://sternspuren.com
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Laden und Strecken von Astro-Bildern (FITS, XISF, TIFF) für die Schwarz-Weiß-Ansicht."""
 from __future__ import annotations
 

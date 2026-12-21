@@ -1,3 +1,5 @@
+# Astro Workflow – Copyright (C) 2026 Holger Cleve · https://sternspuren.com
+# SPDX-License-Identifier: GPL-3.0-or-later
 """sichten · 2 – grob aussortieren.
 
 Misst die unbearbeiteten Lights und schlägt nur klare Fälle vor: Wolken, (fast) keine Sterne,

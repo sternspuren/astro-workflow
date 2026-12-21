@@ -1,3 +1,5 @@
+# Astro Workflow – Copyright (C) 2026 Holger Cleve · https://sternspuren.com
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Phase »teilen«: das fertige Bild in die Fotos-Mediathek, für die Webseite und für den Druck – mit Metadaten.
 
 Metadaten (Titel, Beschreibung, Schlagwörter, Datum, Ort) werden aus FITS-Kopf, Stack und Rezept vorgeschlagen,

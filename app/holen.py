@@ -1,3 +1,5 @@
+# Astro Workflow – Copyright (C) 2026 Holger Cleve · https://sternspuren.com
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Phase »holen«: Quellen, Prüfen & Entpacken, Erkennen & Zuordnen, Ablegen."""
 from __future__ import annotations
 

@@ -1,3 +1,5 @@
+# Astro Workflow – Copyright (C) 2026 Holger Cleve · https://sternspuren.com
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Netzlaufwerke prüfen, ohne dass die Oberfläche hängen bleibt.
 
 Ein nicht mehr erreichbares SMB-Laufwerk kann unter macOS Dateizugriffe für eine Minute

@@ -1,3 +1,5 @@
+# Astro Workflow – Copyright (C) 2026 Holger Cleve · https://sternspuren.com
+# SPDX-License-Identifier: GPL-3.0-or-later
 """holen: Aufnahmen erkennen, gruppieren und ins Archiv einsortieren."""
 from __future__ import annotations
 

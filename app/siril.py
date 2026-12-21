@@ -1,3 +1,5 @@
+# Astro Workflow – Copyright (C) 2026 Holger Cleve · https://sternspuren.com
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Siril im Hintergrund: Skripte erzeugen und mit siril-cli ausführen.
 
 * prep_script  – Lights einer Nacht kalibrieren (Darks, Flats, Flat-Darks/Bias) und debayern

@@ -1,5 +1,5 @@
-Astro Workflow 3.1 – macOS (Apple Silicon)
-==========================================
+Astro Workflow 3.1.1 – macOS (Apple Silicon)
+============================================
 
 Installation
 1. »Astro Workflow.app« in den Ordner »Programme« ziehen (alte Version ersetzen).
@@ -31,6 +31,8 @@ Ordnerstruktur in den Rohdaten
   Nacht = Datum des Abends (Ortszeit am Teleskop), Grenze einstellbar (Standard 12 Uhr).
 
 Protokoll: ~/Library/Logs/Astro Workflow.log (Start und Programmfehler)
+Lizenz: freie Software unter der GNU General Public License v3 (ohne Gewähr).
+Verwendete Bibliotheken: im Programm unter »über …« bzw. in THIRD-PARTY-LICENSES.md.
 Schriften: Michroma und Saira (SIL Open Font License)
 
 English

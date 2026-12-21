@@ -1,3 +1,5 @@
+# Astro Workflow – Copyright (C) 2026 Holger Cleve · https://sternspuren.com
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Hilfe: ein »?« in der Kopfzeile öffnet ein Fenster mit der Anleitung zur aktuellen Phase.
 
 Die Texte liegen als einfache Markdown-Dateien in help/<sprache>/<phase>.md:
@@ -171,3 +173,46 @@ def install_shortcuts(widget, toggle):
     sc = QShortcut(QKeySequence(Qt.Key_F1), widget)
     sc.setContext(Qt.WindowShortcut)
     sc.activated.connect(toggle)
+
+
+# ---------------------------------------------------------------------------- Über
+REPO = "https://github.com/sternspuren/astro-workflow"
+SITE = "https://sternspuren.com"
+
+
+def _find(name: str) -> str:
+    """LICENSE / THIRD-PARTY-LICENSES.md – in der fertigen App neben den Modulen, sonst im Projektordner."""
+    for d in (HERE, os.path.dirname(HERE)):
+        p = os.path.join(d, name)
+        if os.path.exists(p):
+            return p
+    return ""
+
+
+def show_about(parent, version: str):
+    from PySide6.QtCore import QUrl
+    from PySide6.QtGui import QDesktopServices
+    import dialogs
+    link = f"color:{theme.GOLD}; text-decoration:none;"
+    txt = QLabel(
+        _("Vom Rohbild zum fertigen Astrofoto.") + "<br><br>"
+        + _("Freie Software unter der GNU General Public License v3 – du darfst sie nutzen, weitergeben und "
+            "verändern. Sie wird ohne jede Gewähr bereitgestellt.") + "<br><br>"
+        + f"<a href='{REPO}' style='{link}'>{_('Quellcode und Downloads auf GitHub')}</a><br>"
+        + f"<a href='{SITE}' style='{link}'>sternspuren.com</a><br><br>"
+        + f"<span style='color:{theme.LEISE};'>© 2026 Holger Cleve · "
+        + _("Siril, GraXpert und RC-Astro sind eigenständige Programme ihrer Hersteller.") + "</span>")
+    txt.setWordWrap(True)
+    txt.setTextFormat(Qt.RichText)
+    txt.setOpenExternalLinks(True)
+    txt.setMinimumWidth(460)
+    dlg = dialogs.Dialog(parent, _("astro workflow {0}").format(version), content=txt,
+                         buttons=[(_("lizenzen …"), "lic"), (_("ok"), "ok")])
+    if dlg.run() == "lic":
+        p = _find("THIRD-PARTY-LICENSES.md") or _find("LICENSE")
+        lic_dir = os.path.join(HERE, "licenses")
+        target = lic_dir if os.path.isdir(lic_dir) else p
+        if target:
+            QDesktopServices.openUrl(QUrl.fromLocalFile(target))
+        else:
+            QDesktopServices.openUrl(QUrl(REPO + "/blob/main/THIRD-PARTY-LICENSES.md"))

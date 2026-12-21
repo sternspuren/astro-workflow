@@ -17,6 +17,24 @@ datas = [(os.path.join(APP, "fonts"), "fonts"),
          (os.path.join(APP, "icon.png"), ".")]
 datas += copy_metadata("xisf")          # xisf liest beim Import seine eigene Versionsnummer
 
+# Lizenztexte aller mitgelieferten Bibliotheken → licenses/<paket>/ (Pflicht beim Weitergeben)
+import importlib.metadata as _md
+for _dist in ["PySide6_Essentials", "shiboken6", "numpy", "scipy", "astropy", "astropy-iers-data", "pyerfa",
+              "tifffile", "xisf", "send2trash", "lz4", "zstandard", "PyYAML", "pyinstaller"]:
+    try:
+        _d = _md.distribution(_dist)
+    except _md.PackageNotFoundError:
+        continue
+    for _f in _d.files or []:
+        _n = str(_f).lower()
+        if "licen" in _n or "copying" in _n or "notice" in _n:
+            _src = str(_f.locate())
+            if os.path.isfile(_src):
+                datas.append((_src, os.path.join("licenses", _d.metadata["Name"])))
+datas += [(os.path.join(ROOT, "LICENSE"), "."), (os.path.join(ROOT, "THIRD-PARTY-LICENSES.md"), "."),
+          (os.path.join(APP, "fonts", "OFL.txt"), os.path.join("licenses", "fonts")),
+          (os.path.join(SPECPATH, "licenses", "PySide6"), os.path.join("licenses", "PySide6"))]   # Wheel bringt keine Texte mit
+
 a = Analysis(
     [os.path.join(APP, "astro_workflow.py")],
     pathex=[APP],

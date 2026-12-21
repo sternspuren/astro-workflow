@@ -1,3 +1,5 @@
+# Astro Workflow – Copyright (C) 2026 Holger Cleve · https://sternspuren.com
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Hintergrundarbeiten: ZIP entpacken und Dateien sicher übernehmen."""
 from __future__ import annotations
 

@@ -1,3 +1,5 @@
+# Astro Workflow – Copyright (C) 2026 Holger Cleve · https://sternspuren.com
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Zweisprachigkeit: Texte stehen im Code auf Deutsch, _() liefert die gewählte Sprache.
 
 Englisch steht in lang/en.json (deutscher Text → englischer Text). Fehlt ein Eintrag, bleibt es deutsch.

@@ -1,3 +1,5 @@
+# Astro Workflow – Copyright (C) 2026 Holger Cleve · https://sternspuren.com
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Dublettenprüfung: jedes Bild bekommt einen Fingerabdruck aus dem FITS-Kopf – unabhängig von Name und Ordner.
 
 Fingerabdruck = Aufnahmezeitpunkt (DATE-OBS) · Belichtung · Kamera · Dateigröße.

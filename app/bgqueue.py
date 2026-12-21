@@ -1,3 +1,5 @@
+# Astro Workflow – Copyright (C) 2026 Holger Cleve · https://sternspuren.com
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Hintergrund-Warteschlange: Rohdaten aufs NAS legen bzw. in den Arbeitsvorrat holen,
 während in der App weitergearbeitet wird.
 

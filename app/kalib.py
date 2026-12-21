@@ -1,3 +1,5 @@
+# Astro Workflow – Copyright (C) 2026 Holger Cleve · https://sternspuren.com
+# SPDX-License-Identifier: GPL-3.0-or-later
 """sichten · 1 – Kalibrierung prüfen.
 
 Für jede Gruppe von Lights (Nacht, Filter, Belichtung, Gain, Offset, Temperatur) wird gesucht:

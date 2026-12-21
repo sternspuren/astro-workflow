@@ -1,8 +1,11 @@
+# Astro Workflow – Copyright (C) 2026 Holger Cleve · https://sternspuren.com
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Einstellungen: Speicherorte und Regeln."""
 from __future__ import annotations
 
 from i18n import _
 import plat
+import hilfe
 
 import os
 import re
@@ -87,6 +90,7 @@ def describe_path(p: str) -> tuple[str, str]:
 
 
 class SettingsDialog(QDialog):
+
     def show_help(self):
         import hilfe
         if self._help is not None and self._help.isVisible():
@@ -126,9 +130,11 @@ class SettingsDialog(QDialog):
         hb.setToolTip(_("Hilfe zu den Einstellungen (F1)"))
         hb.setFixedWidth(40)
         hb.clicked.connect(self.show_help)
+        ab = QPushButton(_("über …"))
+        ab.clicked.connect(lambda: hilfe.show_about(self, getattr(self.main, 'app_version', '')))
+        hrow.addWidget(ab)
         hrow.addWidget(hb)
         outer.addLayout(hrow)
-        import hilfe
         hilfe.install_shortcuts(self, self.show_help)
         self._help = None
         lead = QLabel(_("Vier Orte mit klaren Aufgaben: Neue Aufnahmen kommen in den Eingang, werden sicher in den "

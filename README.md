@@ -45,3 +45,13 @@ docs/         Anleitungen, die den Downloads beiliegen
 ```
 
 Lokal starten: `pip install -r app/requirements.txt` und `python app/astro_workflow.py`.
+
+## Lizenz / License
+
+Astro Workflow ist freie Software: Du darfst sie nutzen, weitergeben und verändern – unter den Bedingungen
+der **GNU General Public License v3.0 oder neuer** ([LICENSE](LICENSE)). Sie wird ohne jede Gewähr bereitgestellt.
+Verwendete Bibliotheken und ihre Lizenzen: [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md).
+
+*Free software under the GNU GPL v3.0 or later, provided without any warranty.*
+
+© 2026 Holger Cleve · [sternspuren.com](https://sternspuren.com)

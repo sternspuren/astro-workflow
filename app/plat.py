@@ -1,3 +1,5 @@
+# Astro Workflow – Copyright (C) 2026 Holger Cleve · https://sternspuren.com
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Alles, was zwischen macOS und Windows unterschiedlich ist – an einer Stelle.
 
 Programme suchen, Benachrichtigungen, Standardordner, Schrift für Pfade,

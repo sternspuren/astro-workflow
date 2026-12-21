@@ -1,3 +1,5 @@
+# Astro Workflow – Copyright (C) 2026 Holger Cleve · https://sternspuren.com
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Phase »bearbeiten«: aus dem linearen Stack ein fertiges Bild – Schritt für Schritt, als Rezept wiederholbar.
 
 Ablauf (jeder Schritt nimmt das Ergebnis des letzten erledigten Schritts):

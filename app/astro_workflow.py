@@ -1,3 +1,5 @@
+# Astro Workflow – Copyright (C) 2026 Holger Cleve · https://sternspuren.com
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Astro Workflow – holen, sichten, stacken, bearbeiten, teilen."""
 from __future__ import annotations
 
@@ -40,7 +42,7 @@ from teilen import SharePage
 from settings_page import Config, SettingsDialog
 
 APP_NAME = _("Astro Workflow")
-APP_VERSION = "3.1"
+APP_VERSION = "3.1.1"
 
 
 # =================================================================================
@@ -824,8 +826,12 @@ class MainWindow(QMainWindow):
             ic = QLabel()
             ic.setPixmap(QPixmap(icon_path).scaled(30, 30, Qt.KeepAspectRatio, Qt.SmoothTransformation))
             hl.addWidget(ic)
-        name = QLabel(_("astro workflow"))
+        name = QPushButton(_("astro workflow"))
         name.setObjectName("appname")
+        name.setFlat(True)
+        name.setCursor(Qt.PointingHandCursor)
+        name.setToolTip(_("über astro workflow"))
+        name.clicked.connect(lambda: hilfe.show_about(self, APP_VERSION))
         hl.addWidget(name)
         hl.addSpacing(26)
         self.phase_btns = []
@@ -862,6 +868,7 @@ class MainWindow(QMainWindow):
         gear.clicked.connect(self.open_settings)
         hl.addWidget(gear)
         v.addWidget(header)
+        self.app_version = APP_VERSION
         self.help_win = None
         self._help_topic_override = ""
         self._help_last = ("", -1)

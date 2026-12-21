@@ -1,5 +1,5 @@
-Astro Workflow 3.1 – Windows 10/11 (64 bit)
-===========================================
+Astro Workflow 3.1.1 – Windows 10/11 (64 bit)
+=============================================
 
 Installation
 1. Den Ordner »Astro Workflow« an einen festen Platz kopieren, z. B. nach
@@ -34,6 +34,8 @@ Unterschiede zum Mac
 - NAS-Ordner als Laufwerksbuchstabe (Z:\astro) oder Netzwerkpfad (\\nas\astro) eintragen.
 
 Protokoll: %APPDATA%\Astro Workflow\astro-workflow.log
+Lizenz: freie Software unter der GNU General Public License v3 (ohne Gewähr).
+Verwendete Bibliotheken: im Programm unter »über …« bzw. in THIRD-PARTY-LICENSES.md.
 Schriften: Michroma und Saira (SIL Open Font License)
 
 English

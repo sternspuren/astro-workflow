@@ -1,3 +1,5 @@
+# Astro Workflow – Copyright (C) 2026 Holger Cleve · https://sternspuren.com
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Phase »stacken«: vorbereitete (kalibrierte, BXT-) Bilder mit Siril ausrichten und stacken.
 
 Je Filter entsteht ein Stack in <projekt>/stacks/. Die Nächte werden gemeinsam gestackt.

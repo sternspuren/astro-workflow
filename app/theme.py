@@ -1,3 +1,5 @@
+# Astro Workflow – Copyright (C) 2026 Holger Cleve · https://sternspuren.com
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Erscheinungsbild nach dem sternspuren.com-Design-System."""
 from __future__ import annotations
 
@@ -88,7 +90,9 @@ QMainWindow, QStackedWidget > QWidget {{ background: {NACHT}; }}
 QToolTip {{ background: {NACHT_2}; color: {TEXT}; border: 1px solid {LINIE}; padding: 6px; }}
 
 QWidget#header {{ background: {NACHT_2}; border-bottom: 1px solid {LINIE}; }}
-QLabel#appname {{ font-family: "{DISPLAY}"; font-size: 14px; }}
+QLabel#appname, QPushButton#appname {{ font-family: "{DISPLAY}"; font-size: 14px; }}
+QPushButton#appname {{ background: transparent; border: 0; padding: 4px 2px; color: {TEXT}; }}
+QPushButton#appname:hover {{ color: {GOLD}; }}
 QPushButton#phase {{ background: transparent; border: 0; border-bottom: 2px solid transparent;
     padding: 16px 12px 14px; color: {LEISE}; border-radius: 0; }}
 QPushButton#phase:hover {{ color: {TEXT}; }}
