@@ -516,7 +516,7 @@ class StackPage(QWidget):
         self.view.set_pixmap(QPixmap.fromImage(QImage(data.data, w, hgt, w, QImage.Format_Grayscale8).copy()))
         cnt, live = stack_facts(p)
         extra = (_("{0} bilder · ").format(cnt) if cnt else "") + (_("{0} belichtung · ").format(fmt_live(live)) if live else "")
-        self.caption.setText(_("{0}\n{1}{2} × {3} px · {4} · vorschau mit auto-stretch").format(os.path.basename(p), extra, img.width, img.height, 'farbe' if img.channels == 3 else 'mono'))
+        self.caption.setText(_("{0}\n{1}{2} × {3} px · {4} · vorschau mit auto-stretch").format(os.path.basename(p), extra, img.width, img.height, _("farbe") if img.channels == 3 else _("mono")))
 
     def _buttons(self, stacked: bool):
         """Ein Hauptknopf: »stacken«, solange etwas Neues dabei ist – danach »weiter: bearbeiten«."""
