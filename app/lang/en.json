@@ -1129,5 +1129,10 @@
  "Alles liegt schon in den Rohdaten: ZIP-Dateien in den Papierkorb, entpackte Kopien weg, bei »verschieben« auch die Originale im Eingang.": "Everything is already in the raw data: zip files go to the trash, unpacked copies are removed, and with »move« the originals in the inbox as well.",
  "✔ nichts neues – alle {0} bilder lagen schon in den rohdaten, eingang aufgeräumt": "✔ nothing new – all {0} images were already in the raw data, inbox tidied up",
  "eingang aufgeräumt": "inbox tidied up",
- "alle {0} ": "all {0} "
+ "alle {0} ": "all {0} ",
+ " ({0} zip-dateien weggeräumt)": " ({0} zip files cleared away)",
+ " · {0} zip-dateien blieben liegen – siehe protokoll": " · {0} zip files were left – see log",
+ "Hier ist nichts mehr zu tun. Weiter geht es oben mit »sichten« – oder unten eine Nacht wählen.": "Nothing left to do here. Carry on above with »review« – or pick a night below.",
+ " – nichts neues. rechts unten »eingang aufräumen →« räumt zip-dateien und dubletten weg.": " – nothing new. »tidy up inbox →« at the bottom right clears away zip files and duplicates.",
+ "ZIP verschoben nach {0} (das Laufwerk hat keinen Papierkorb)": "ZIP moved to {0} (the drive has no trash)"
 }

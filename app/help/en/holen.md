@@ -41,3 +41,5 @@ The groups go into the raw data, sorted by object and night:
 - Storing continues in the background while you work in another phase – it even survives a restart.
 
 Then carry on with **open in review →**.
+
+**Nothing new?** If all images are already in the raw data, the button says **»tidy up inbox →«**: zip files go to the trash, unpacked copies are removed, and with »move« the duplicate originals in the inbox as well. If the drive has no trash (typical for a NAS), they go into the folder »_papierkorb astro workflow« at the top of the drive – delete them there by hand.

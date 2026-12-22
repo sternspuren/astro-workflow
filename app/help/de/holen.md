@@ -41,3 +41,5 @@ Die Gruppen kommen in die Rohdaten, sortiert nach Objekt und Nacht:
 - Das Ablegen läuft im Hintergrund weiter, auch wenn du schon in einer anderen Phase bist – und übersteht sogar einen Neustart.
 
 Danach geht es mit **in sichten öffnen** weiter.
+
+**Nichts Neues dabei?** Liegen alle Bilder schon in den Rohdaten, heißt der Knopf **»eingang aufräumen →«**: ZIP-Dateien in den Papierkorb, entpackte Kopien weg, bei »verschieben« auch die doppelten Originale im Eingang. Hat das Laufwerk keinen Papierkorb (typisch beim NAS), landen sie im Ordner »_papierkorb astro workflow« oben auf dem Laufwerk – dort von Hand löschen.

@@ -346,8 +346,9 @@ class BackgroundQueue(QObject):
                 shutil.rmtree(folder, ignore_errors=True)
                 if c.get("trash_zip") and os.path.exists(z):
                     try:
-                        remove_file(z, "trash")
-                        self.main.log(_("ZIP in den Papierkorb: {0}").format(os.path.basename(z)))
+                        parked = remove_file(z, "trash")
+                        self.main.log(_("ZIP in den Papierkorb: {0}").format(os.path.basename(z)) if not parked else
+                                      _("ZIP verschoben nach {0} (das Laufwerk hat keinen Papierkorb)").format(parked))
                     except Exception as e:
                         self.main.log(_("ZIP konnte nicht in den Papierkorb: {0}").format(e))
             for folder in c.get("folders", []):

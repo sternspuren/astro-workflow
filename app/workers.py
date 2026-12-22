@@ -7,6 +7,7 @@ from i18n import _
 
 import hashlib
 import os
+import time
 import shutil
 import zipfile
 
@@ -38,13 +39,42 @@ def file_hash(path: str, cancel_flag=None) -> str:
     return h.hexdigest()
 
 
-def remove_file(path: str, mode: str) -> None:
-    """mode 'trash' = Papierkorb, 'delete' = endgültig."""
-    if mode == "trash":
+PARK_DIR = "_papierkorb astro workflow"
+
+
+def _mount_root(path: str) -> str:
+    p = os.path.abspath(path)
+    while not os.path.ismount(p) and os.path.dirname(p) != p:
+        p = os.path.dirname(p)
+    return p
+
+
+def remove_file(path: str, mode: str) -> str:
+    """mode 'trash' = Papierkorb, 'delete' = endgültig.
+
+    Netzlaufwerke (SMB/NAS) haben oft keinen Papierkorb – dann landet die Datei in einem Ordner
+    »_papierkorb astro workflow« oben auf demselben Laufwerk (nur verschoben, sofort, nichts gelöscht).
+    Rückgabe: der neue Ort in diesem Fall, sonst "".
+    """
+    if mode != "trash":
+        os.remove(path)
+        return ""
+    try:
         from send2trash import send2trash
         send2trash(path)
-    else:
-        os.remove(path)
+        return ""
+    except Exception:
+        root = _mount_root(path)
+        if root in ("/", os.path.abspath(os.sep)) or not os.path.exists(path):
+            raise
+        rel = os.path.relpath(os.path.abspath(path), root)
+        dst = os.path.join(root, PARK_DIR, rel)
+        if os.path.exists(dst):
+            base, ext = os.path.splitext(dst)
+            dst = f"{base} {time.strftime('%Y%m%d-%H%M%S')}{ext}"
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        os.replace(path, dst)
+        return dst
 
 
 def remove_folder_if_empty(folder: str) -> bool:

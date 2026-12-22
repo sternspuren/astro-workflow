@@ -817,7 +817,7 @@ class HolenPage(QWidget):
         if n_dup:
             txt += _(" · {0} schon in den rohdaten").format(n_dup)
             if n_dup == n_files:
-                txt += _(" – nichts neues")
+                txt += _(" – nichts neues. rechts unten »eingang aufräumen →« räumt zip-dateien und dubletten weg.")
         if errs:
             txt += _(" · {0} nicht lesbar").format(len(errs))
         if self.other:
@@ -1256,26 +1256,37 @@ class HolenPage(QWidget):
     def _tidy_only(self, n: int):
         """Nichts Neues: nur den Eingang aufräumen – Dubletten, entpackte Kopien und ZIP-Dateien."""
         self._clean_dups()
+        n_zip, n_left = 0, 0
         for z, folder in list(self.extracted.items()):
             shutil.rmtree(folder, ignore_errors=True)
             if self.trash_zip.isChecked() and os.path.exists(z):
                 try:
-                    remove_file(z, "trash")
-                    self.main.log(_("ZIP in den Papierkorb: {0}").format(os.path.basename(z)))
+                    parked = remove_file(z, "trash")
+                    self.main.log(_("ZIP in den Papierkorb: {0}").format(os.path.basename(z)) if not parked else
+                                  _("ZIP verschoben nach {0} (das Laufwerk hat keinen Papierkorb)").format(parked))
+                    n_zip += 1
                 except Exception as e:
+                    n_left += 1
                     self.main.log(_("ZIP konnte nicht in den Papierkorb: {0}").format(e))
         self.extracted.clear()
         self.extra = [p for p in self.extra if os.path.exists(p)]
         self._remove_empty_dirs(self.main.cfg.eingang)
         txt = _("✔ nichts neues – alle {0} bilder lagen schon in den rohdaten, eingang aufgeräumt").format(n)
-        _set_state(self.put_status, txt, _("ok"))
+        if n_zip:
+            txt += _(" ({0} zip-dateien weggeräumt)").format(n_zip)
+        if n_left:
+            txt += _(" · {0} zip-dateien blieben liegen – siehe protokoll").format(n_left)
         self.main.log(txt)
+        txt += "\n" + _("Hier ist nichts mehr zu tun. Weiter geht es oben mit »sichten« – oder unten eine Nacht wählen.")
+        _set_state(self.put_status, txt, _("ok") if not n_left else _("warn"))
         self.s_put.set_state("done")
         self.s_put.set_subtitle(_("eingang aufgeräumt"))
         self.groups = []
         self.s_scan.set_state("open")
         self.fill_results()
         self.refresh_sources()
+        self._update_scan_summary()
+        self.go(3)                                    # Ergebnis zeigen statt leerer Tabelle
 
     def _clean_dups(self):
         """Übersprungene Dubletten: entpackte Kopien weg, im Eingang (bei »verschieben«) in den Papierkorb."""
@@ -1342,8 +1353,9 @@ class HolenPage(QWidget):
                 shutil.rmtree(folder, ignore_errors=True)
                 if self.trash_zip.isChecked() and os.path.exists(z):
                     try:
-                        remove_file(z, "trash")
-                        self.main.log(_("ZIP in den Papierkorb: {0}").format(os.path.basename(z)))
+                        parked = remove_file(z, "trash")
+                        self.main.log(_("ZIP in den Papierkorb: {0}").format(os.path.basename(z)) if not parked else
+                                      _("ZIP verschoben nach {0} (das Laufwerk hat keinen Papierkorb)").format(parked))
                     except Exception as e:
                         self.main.log(_("ZIP konnte nicht in den Papierkorb: {0}").format(e))
             self.extracted.clear()

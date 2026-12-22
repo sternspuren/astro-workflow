@@ -1,4 +1,4 @@
-Astro Workflow 3.2.1 – macOS (Apple Silicon)
+Astro Workflow 3.2.2 – macOS (Apple Silicon)
 ============================================
 
 Installation
