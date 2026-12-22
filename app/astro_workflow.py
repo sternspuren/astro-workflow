@@ -42,7 +42,7 @@ from teilen import SharePage
 from settings_page import Config, SettingsDialog
 
 APP_NAME = _("Astro Workflow")
-APP_VERSION = "3.1.5"
+APP_VERSION = "3.2"
 
 
 # =================================================================================

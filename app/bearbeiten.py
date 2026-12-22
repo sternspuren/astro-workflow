@@ -21,7 +21,7 @@ import sys
 import time
 
 import numpy as np
-from PySide6.QtCore import QObject, QProcess, Qt, QTimer, Signal
+from PySide6.QtCore import QObject, QProcess, Qt, QThread, QTimer, Signal
 from PySide6.QtGui import QImage, QPixmap
 from PySide6.QtWidgets import (QApplication, QComboBox, QDoubleSpinBox, QFileDialog, QFormLayout, QFrame,
                                QHBoxLayout, QLabel, QListWidget, QListWidgetItem, QProgressBar, QPushButton,
@@ -29,6 +29,7 @@ from PySide6.QtWidgets import (QApplication, QComboBox, QDoubleSpinBox, QFileDia
 
 import dialogs
 import imaging
+import kanaele
 import siril
 from blink import ImageView
 from sichten import find_projects
@@ -468,6 +469,24 @@ class ExtRun(QObject):
 
 
 # ---------------------------------------------------------------------------- Seite
+class _MixThread(QThread):
+    """Ausrichten und Mischen im Hintergrund – dauert je nach Bildgröße einige Sekunden."""
+    msg = Signal(str)
+    done = Signal(bool, str)
+
+    def __init__(self, blocks, preset, out, weights, parent=None):
+        super().__init__(parent)
+        self.args = (blocks, preset, out, weights)
+
+    def run(self):
+        blocks, preset, out, weights = self.args
+        try:
+            res = kanaele.build(blocks, preset, out, weights, log=self.msg.emit)
+            self.done.emit(True, res)
+        except Exception as e:                       # noqa: BLE001 – Meldung für die Statuszeile
+            self.done.emit(False, str(e))
+
+
 class EditPage(QWidget):
     def __init__(self, main):
         super().__init__()
@@ -625,6 +644,39 @@ class EditPage(QWidget):
         self.stack_info.setObjectName("hint")
         self.stack_info.setWordWrap(True)
         v.addWidget(self.stack_info)
+
+        # kanäle zusammenführen – nur sichtbar, wenn es mehrere Filter zu mischen gibt
+        self.mix_box = QFrame()
+        self.mix_box.setObjectName("card")
+        mv = QVBoxLayout(self.mix_box)
+        mv.setContentsMargins(14, 10, 14, 12)
+        mv.setSpacing(8)
+        mt = QLabel(_("kanäle zusammenführen"))
+        mt.setObjectName("choiceTitle")
+        mv.addWidget(mt)
+        self.mix_parts = self._hint("")
+        mv.addWidget(self.mix_parts)
+        self.mix_cards_box = QVBoxLayout()
+        mv.addLayout(self.mix_cards_box)
+        self.mix_cards = None
+        mf = QFormLayout()
+        self.mix_ha = self._spin(0, 2, 1.0, 0.1, 1)
+        self.mix_oiii = self._spin(0, 2, 0.8, 0.1, 1)
+        mf.addRow(_("Ha-anteil"), self.mix_ha)
+        mf.addRow(_("OIII-anteil"), self.mix_oiii)
+        self.mix_form = mf
+        mv.addLayout(mf)
+        mr = QHBoxLayout()
+        self.mix_note = self._hint("")
+        mr.addWidget(self.mix_note, 1)
+        self.mix_btn = QPushButton(_("mischen →"))
+        self.mix_btn.setObjectName("primary")
+        self.mix_btn.clicked.connect(self.start_mix)
+        mr.addWidget(self.mix_btn)
+        mv.addLayout(mr)
+        v.addWidget(self.mix_box)
+        self.mix_box.setVisible(False)
+        self.mix_thread = None
 
         # 2 · zuschneiden
         _w, v = self._page()
@@ -917,7 +969,8 @@ class EditPage(QWidget):
 
     def fill_stacks(self, *_a):
         self.main.settings.setValue("edit/project", self.proj.currentText())
-        want = self.session.get("stack", "")
+        want = getattr(self, "_want", "") or self.session.get("stack", "")
+        self._want = ""
         self.stack_list.blockSignals(True)
         self.stack_list.clear()
         d = os.path.join(self.project_dir(), "stacks")
@@ -931,6 +984,7 @@ class EditPage(QWidget):
             it.setData(Qt.UserRole, f)
             self.stack_list.addItem(it)
         self.stack_list.blockSignals(False)
+        self.update_mix(d)
         if files:
             row = next((i for i, f in enumerate(files) if f == want), 0)
             self.stack_list.setCurrentRow(row)
@@ -940,6 +994,104 @@ class EditPage(QWidget):
             self.stack_info.setText(_("Oben ein Projekt wählen.") if self.proj.currentText() == _("– projekt wählen –")
                                     else _("Noch kein Stack – erst in »stacken« einen erzeugen."))
             self._update_steps()
+
+    # ------------------------------------------------------------------ kanäle zusammenführen
+    def mix_settings_path(self) -> str:
+        return os.path.join(self.project_dir(), "bearbeiten", "kanaele.json")
+
+    def update_mix(self, stacks_dir: str):
+        self.mix_blocks = kanaele.find_blocks(stacks_dir) if stacks_dir and os.path.isdir(stacks_dir) else []
+        ok = kanaele.needs_mixing(self.mix_blocks)
+        self.mix_box.setVisible(ok)
+        if not ok:
+            return
+        from stacken import fmt_live
+        self.mix_parts.setText(_("bausteine: ") + " · ".join(
+            f"<b>{b.filter or b.name}</b> ({kanaele.Block.label(b).split(' – ', 1)[1]}"
+            + (f", {fmt_live(b.live)}" if b.live else "") + ")" for b in self.mix_blocks))
+        self.mix_presets = kanaele.available(self.mix_blocks)
+        try:
+            with open(self.mix_settings_path(), encoding="utf-8") as fh:
+                saved = json.load(fh)
+        except (OSError, ValueError):
+            saved = {}
+        if self.mix_cards is not None:
+            self.mix_cards.setParent(None)
+            self.mix_cards.deleteLater()
+        self.mix_cards = None
+        cards = ChoiceCards([(_(kanaele.PRESETS[k][0]), _(kanaele.PRESETS[k][1])) for k in self.mix_presets])
+        cards.changed.connect(lambda _i: self._mix_widgets())
+        self.mix_cards_box.addWidget(cards)
+        self.mix_cards = cards
+        if saved.get("preset") in self.mix_presets:
+            self.mix_cards.set_index(self.mix_presets.index(saved["preset"]))
+        w = saved.get("weights", {})
+        self.mix_ha.setValue(w.get("ha", 1.0))
+        self.mix_oiii.setValue(w.get("oiii", 0.8))
+        notes = []
+        if any(b.name == "L" for b in self.mix_blocks):
+            notes.append(_("L wird noch nicht eingemischt – das kommt als eigener schritt »L einsetzen«."))
+        notes.append(_("Das Ergebnis erscheint oben als eigener Stack und wird wie jeder andere bearbeitet."))
+        self.mix_note.setText(" ".join(notes))
+        self._mix_widgets()
+
+    def _mix_widgets(self):
+        if not self.mix_cards:
+            return
+        k = self.mix_presets[min(self.mix_cards.index(), len(self.mix_presets) - 1)]
+        ch = {c for b in self.mix_blocks for c in b.channels}
+        lab = self.mix_form.labelForField
+        for wdg, show in ((self.mix_ha, k in ("rgb_nb", "hargb") and "Ha" in ch),
+                          (self.mix_oiii, k == "rgb_nb" and "OIII" in ch)):
+            wdg.setVisible(show)
+            if lab(wdg):
+                lab(wdg).setVisible(show)
+
+    def start_mix(self):
+        if self.mix_thread is not None or self.run is not None or not self.mix_cards:
+            return
+        preset = self.mix_presets[self.mix_cards.index()]
+        weights = {"ha": self.mix_ha.value(), "oiii": self.mix_oiii.value()}
+        os.makedirs(os.path.dirname(self.mix_settings_path()), exist_ok=True)
+        with open(self.mix_settings_path(), "w", encoding="utf-8") as fh:
+            json.dump({"preset": preset, "weights": weights}, fh, indent=1)
+        stacks = os.path.join(self.project_dir(), "stacks")
+        out = kanaele.out_name(stacks, self.proj.currentText(), preset)
+        blocks = [b for b in self.mix_blocks if b.name != "L"]
+        self.mix_btn.setEnabled(False)
+        self.proj.setEnabled(False)
+        self._busy(True, _("kanäle werden ausgerichtet und gemischt …"))
+        self.cancel_btn.setVisible(False)
+        self.bar.setRange(0, 0)
+        self.main.log(_("── kanäle zusammenführen: {0} aus {1}").format(_(kanaele.PRESETS[preset][0]),
+                      ", ".join(b.filter or b.name for b in blocks)))
+        self.mix_thread = _MixThread(blocks, preset, out, weights, self)
+        self.mix_thread.msg.connect(lambda m: (self.main.log("   " + m), self._status(m, "")))
+        self.mix_thread.done.connect(self._mix_done)
+        self.mix_thread.start()
+
+    def _mix_done(self, ok: bool, result: str):
+        self.mix_thread.wait()
+        self.mix_thread = None
+        self._busy(False)
+        self.bar.setRange(0, 100)
+        self.mix_btn.setEnabled(True)
+        self.proj.setEnabled(True)
+        if ok:
+            self._want = result                            # neue Mischung gleich öffnen
+            self.fill_stacks()
+            self._status(_("✔ gemischt: {0}").format(os.path.basename(result)), "ok")
+        else:
+            self._status(_("✖ mischen fehlgeschlagen: {0}").format(result), "error")
+            self.main.log(_("Mischen fehlgeschlagen: {0}").format(result))
+
+    @staticmethod
+    def _mix_kind(path: str) -> str:
+        try:
+            from astropy.io import fits
+            return str(fits.getheader(path).get("AW_MIX", "") or "")
+        except Exception:
+            return ""
 
     def work_dir(self) -> str:
         st = self.session.get("stack", "")
@@ -967,6 +1119,12 @@ class EditPage(QWidget):
         self.session["done"] = {k: v for k, v in self.session.get("done", {}).items()
                                 if v == "skip" or os.path.isfile(os.path.join(wd, v))}
         self.load_params(self.session.get("params") or self.read_recipe())
+        mix = self._mix_kind(st)
+        if mix and not self.session.get("params"):
+            # Katalog-Farbkalibrierung (SPCC) passt nur zum Breitband-Bild einer Farbkamera
+            self.col_mode.set_index(0 if mix == "rgb_nb" and any(b.kind == "rgb" for b in getattr(self, "mix_blocks", []))
+                                    else 2)
+            self._color_widgets()
         from stacken import stack_facts, fmt_live
         cnt, live = stack_facts(st)
         self.stack_info.setText(f"{os.path.basename(st)}\n" + (_("{0} bilder · {1} belichtung · ").format(cnt, fmt_live(live)) if cnt else "")

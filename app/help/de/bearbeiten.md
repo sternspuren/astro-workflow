@@ -12,6 +12,14 @@ Die Reihenfolge ist bewusst gewählt: Alles bis »entrauschen« arbeitet am **li
 
 Welcher Stack wird bearbeitet? Jeder Stack hat seinen eigenen Arbeitsstand. Die Einstellungen merkt sich das **Projekt** als Rezept.
 
+**kanäle zusammenführen** erscheint nur, wenn das Projekt Stacks mit verschiedenen Filtern hat – z. B. Seestar-Nächte mit IR-Cut und mit LP, oder Mono-Stacks mit R, G, B, Ha, OIII, SII.
+
+- Die App erkennt jeden Stack als Baustein: Mono-Stack = ein Kanal, Farbstack mit IR-Cut = R, G, B, Farbstack mit LP/Dualband = Ha (aus Rot) und OIII (aus Grün/Blau).
+- Vorgeschlagen werden die passenden Mischungen: **RGB + Ha/OIII** (natürliche Farben, Schmalband verstärkt die Nebel – mit Reglern für den Anteil), **HaRGB**, **RGB**, **SHO** (Hubble-Palette) und **HOO**. Mit nur einem LP-Stack geht schon HOO.
+- **mischen →** richtet alle Bausteine am Sternmuster aufeinander aus (auch gedreht, gespiegelt oder mit etwas anderem Maßstab), schneidet auf den gemeinsamen Ausschnitt zu und mischt – noch linear. Das Ergebnis steht oben als eigener Stack und läuft durch alle weiteren Schritte wie jeder andere.
+- Bei Mischungen aus Mono-Kanälen und bei HOO/SHO stellt »farbe« auf »nur hintergrund neutral«, weil die Katalog-Farbkalibrierung für das Breitbandbild einer Farbkamera gedacht ist.
+- L (Luminanz) wird noch nicht eingemischt.
+
 ## 2 · zuschneiden
 
 Schneidet die Ränder ab, die beim Ausrichten der Nächte entstanden sind – **vor** dem Gradienten, damit die Kanten das Hintergrundmodell nicht stören. Die App findet leere Ränder selbst; mit »zusätzlich rundum« schneidest du etwas mehr ab, z. B. gegen rauschige Kanten bei »ganze fläche«.

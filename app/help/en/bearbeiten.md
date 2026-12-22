@@ -12,6 +12,14 @@ The order is deliberate: everything up to »denoise« works on the **linear** (s
 
 Which stack are you processing? Each stack keeps its own progress. The **project** remembers the settings as a recipe.
 
+**combine channels** only appears when the project has stacks with different filters – e.g. Seestar nights with IR-cut and with LP, or mono stacks with R, G, B, Ha, OIII, SII.
+
+- The app treats every stack as a building block: mono stack = one channel, colour stack with IR-cut = R, G, B, colour stack with LP/dual-band = Ha (from red) and OIII (from green/blue).
+- It suggests the blends that fit: **RGB + Ha/OIII** (natural colours, narrowband boosts the nebulae – with sliders for the amount), **HaRGB**, **RGB**, **SHO** (Hubble palette) and **HOO**. A single LP stack is already enough for HOO.
+- **combine →** aligns all building blocks on their star pattern (even rotated, mirrored or at a slightly different scale), crops to the common area and blends – still linear. The result appears above as a stack of its own and goes through all further steps like any other.
+- For blends of mono channels and for HOO/SHO, »colour« switches to »neutral background only«, because catalogue colour calibration is meant for the broadband image of a colour camera.
+- L (luminance) is not blended in yet.
+
 ## 2 · crop
 
 Cuts off the edges left over from aligning the nights – **before** the gradient, so the edges don't disturb the background model. The app finds empty edges itself; »additionally all round« cuts a bit more, e.g. against noisy edges with »whole area«.

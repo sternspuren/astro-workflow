@@ -39,7 +39,7 @@ a = Analysis(
     [os.path.join(APP, "astro_workflow.py")],
     pathex=[APP],
     datas=datas,
-    hiddenimports=["xisf", "send2trash", "tifffile", "scipy.ndimage"],
+    hiddenimports=["xisf", "send2trash", "tifffile", "scipy.ndimage", "scipy.spatial"],
     excludes=["tkinter", "matplotlib", "IPython", "PyQt5", "PyQt6"],
     noarchive=False,
 )
