@@ -2,6 +2,7 @@ __pycache__/
 *.pyc
 build/
 dist/
+dist.noindex/
 out/
 .DS_Store
 *.spec.bak

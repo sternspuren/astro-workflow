@@ -62,9 +62,11 @@ say "Pakete installieren (beim ersten Mal einige Minuten)"
 
 # 4 · bauen
 say "App bauen"
-rm -rf build dist
-"$VENV/bin/pyinstaller" packaging/astro_workflow.spec --noconfirm --distpath dist --workpath build --log-level WARN
-APPDIR="dist/Astro Workflow.app"
+# »….noindex«: Spotlight und die App-Suche übergehen diesen Ordner – sonst taucht die App doppelt auf
+DIST="dist.noindex"
+rm -rf build dist "$DIST"
+"$VENV/bin/pyinstaller" packaging/astro_workflow.spec --noconfirm --distpath "$DIST" --workpath build --log-level WARN
+APPDIR="$DIST/Astro Workflow.app"
 [ -d "$APPDIR" ] || die "Bauen fehlgeschlagen – siehe Meldungen oben."
 
 # 5 · Selbsttest wie auf GitHub (alle Phasen, beide Sprachen)
@@ -79,10 +81,10 @@ done
 # 6 · ad-hoc signieren (nötig auf Apple Silicon), packen
 codesign --force --deep --sign - "$APPDIR" 2>/dev/null || true
 mkdir -p out
-cp docs/LIESMICH-mac.txt "dist/Bitte zuerst lesen.txt"
+cp docs/LIESMICH-mac.txt "$DIST/Bitte zuerst lesen.txt"
 ZIP="out/Astro-Workflow-$VERSION-mac.zip"
 rm -f "$ZIP"
-(cd dist && ditto -c -k --keepParent "Astro Workflow.app" "../$ZIP" && zip -q "../$ZIP" "Bitte zuerst lesen.txt")
+(cd "$DIST" && ditto -c -k --keepParent "Astro Workflow.app" "../$ZIP" && zip -q "../$ZIP" "Bitte zuerst lesen.txt")
 
 if [ $INSTALL = 1 ]; then
   say "Nach /Applications kopieren"
