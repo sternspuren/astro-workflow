@@ -10,6 +10,8 @@
 # Braucht: Apple-Silicon-Mac, Python 3.10 oder neuer (am besten von python.org), git.
 # Alles Benötigte landet in ~/Developer/astro-workflow (Quellcode) und ~/.astro-workflow-build (Python-Umgebung).
 set -euo pipefail
+# Alles in { … } – bash liest das Skript so vorab ganz ein. Wichtig, weil »git pull« unten diese Datei ersetzen kann.
+{
 
 INSTALL=0
 [ "${1:-}" = "--installieren" ] && INSTALL=1
@@ -103,3 +105,5 @@ say "Fertig: Astro Workflow $VERSION"
 echo "App:  $REPO/$APPDIR"
 echo "Zip:  $REPO/$ZIP   (zum Weitergeben)"
 open -R "$REPO/$APPDIR" 2>/dev/null || true
+exit 0
+}
