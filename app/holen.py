@@ -323,7 +323,7 @@ class HolenPage(QWidget):
         self.result_list.clear()
         for bar in (self.scan_bar, self.put_bar):
             bar.setValue(0)
-            bar.setVisible(False) if bar is self.scan_bar else None
+            bar.setVisible(False)
         for lab in (self.scan_status, self.put_status, self.zip_status):
             lab.setText("")
         self.force_dups.setChecked(False)
@@ -1087,17 +1087,22 @@ class HolenPage(QWidget):
         v.addWidget(_lead(_("Liegen Eingang und Rohdaten auf demselben NAS, wird direkt verschoben – das geht sofort. "
                           "Sonst wird jede Datei kopiert und per Prüfsumme mit dem Original verglichen.")))
         self.put_bar = QProgressBar()
+        self.put_bar.setVisible(False)                # nur während des Ablegens
         v.addWidget(self.put_bar)
         self.put_status = QLabel("")
         self.put_status.setObjectName("status")
         self.put_status.setWordWrap(True)
         v.addWidget(self.put_status)
-        v.addWidget(_h(_("weiter in sichten"), "h2"))
-        v.addWidget(hint(_("Die abgelegten Light-Ordner. Doppelklick oder »in sichten öffnen« übernimmt den Ordner "
-                         "in BlurXTerminator und Blink.")))
+        self.result_head = _h(_("weiter in sichten"), "h2")
+        v.addWidget(self.result_head)
+        self.result_hint = hint(_("Die abgelegten Light-Ordner. Doppelklick oder »in sichten öffnen« übernimmt den Ordner "
+                                  "in BlurXTerminator und Blink."))
+        v.addWidget(self.result_hint)
         self.result_list = QListWidget()
         self.result_list.itemDoubleClicked.connect(self._open_result)
         v.addWidget(self.result_list, 1)
+        self.result_spacer = QWidget()                 # hält die Knöpfe unten, wenn die Liste leer ist
+        v.addWidget(self.result_spacer, 1)
         row = QHBoxLayout()
         self.cancel_put = QPushButton(_("abbrechen"))
         self.cancel_put.setEnabled(False)
@@ -1139,6 +1144,12 @@ class HolenPage(QWidget):
             self.result_list.addItem(it)
         if self.result_list.count():
             self.result_list.setCurrentRow(max(0, min(cur, self.result_list.count() - 1)))
+        # ohne neu abgelegte Nächte führt der Knopf einfach zu »sichten« (dort Projekt und Nacht wählen)
+        self.open_btn.setText(_("in sichten öffnen →") if self.result_list.count() else _("weiter: sichten →"))
+        self.result_list.setVisible(bool(self.result_list.count()))
+        self.result_hint.setVisible(bool(self.result_list.count()))
+        self.result_head.setVisible(bool(self.result_list.count()))
+        self.result_spacer.setVisible(not self.result_list.count())
 
     def _open_result(self, it):
         if it is None:
@@ -1156,6 +1167,9 @@ class HolenPage(QWidget):
 
     def open_selected(self):
         it = self.result_list.currentItem() or (self.result_list.item(0) if self.result_list.count() else None)
+        if it is None:
+            self.main.set_phase(1)
+            return
         self._open_result(it)
 
     def start_place(self):
@@ -1220,6 +1234,7 @@ class HolenPage(QWidget):
         self.go(3)
         self.put_bar.setMaximum(len(jobs))
         self.put_bar.setValue(0)
+        self.put_bar.setVisible(True)
         _set_state(self.put_status, _("Lege ab …"), "")
         self.result_list.clear()
         self.cancel_put.setEnabled(True)
@@ -1271,13 +1286,15 @@ class HolenPage(QWidget):
         self.extracted.clear()
         self.extra = [p for p in self.extra if os.path.exists(p)]
         self._remove_empty_dirs(self.main.cfg.eingang)
+        self._light_dirs = []
+        self.put_bar.setVisible(False)
         txt = _("✔ nichts neues – alle {0} bilder lagen schon in den rohdaten, eingang aufgeräumt").format(n)
         if n_zip:
             txt += _(" ({0} zip-dateien weggeräumt)").format(n_zip)
         if n_left:
             txt += _(" · {0} zip-dateien blieben liegen – siehe protokoll").format(n_left)
         self.main.log(txt)
-        txt += "\n" + _("Hier ist nichts mehr zu tun. Weiter geht es oben mit »sichten« – oder unten eine Nacht wählen.")
+        txt += "\n" + _("Hier ist nichts mehr zu tun – weiter geht es mit »weiter: sichten →« unten rechts.")
         _set_state(self.put_status, txt, _("ok") if not n_left else _("warn"))
         self.s_put.set_state("done")
         self.s_put.set_subtitle(_("eingang aufgeräumt"))

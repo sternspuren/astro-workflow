@@ -1134,5 +1134,7 @@
  " · {0} zip-dateien blieben liegen – siehe protokoll": " · {0} zip files were left – see log",
  "Hier ist nichts mehr zu tun. Weiter geht es oben mit »sichten« – oder unten eine Nacht wählen.": "Nothing left to do here. Carry on above with »review« – or pick a night below.",
  " – nichts neues. rechts unten »eingang aufräumen →« räumt zip-dateien und dubletten weg.": " – nothing new. »tidy up inbox →« at the bottom right clears away zip files and duplicates.",
- "ZIP verschoben nach {0} (das Laufwerk hat keinen Papierkorb)": "ZIP moved to {0} (the drive has no trash)"
+ "ZIP verschoben nach {0} (das Laufwerk hat keinen Papierkorb)": "ZIP moved to {0} (the drive has no trash)",
+ "Hier ist nichts mehr zu tun – weiter geht es mit »weiter: sichten →« unten rechts.": "Nothing left to do here – carry on with »next: review →« at the bottom right.",
+ "weiter: sichten →": "next: review →"
 }
