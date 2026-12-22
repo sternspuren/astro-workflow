@@ -32,7 +32,7 @@ TOPICS = ["holen", "sichten", "stacken", "bearbeiten", "teilen", "einstellungen"
 REPO = "https://github.com/sternspuren/astro-workflow"
 SITE = "https://sternspuren.com"
 # Erklärvideos je Phase: Zahl der Schritte, zu denen es schon einen Clip gibt (Schritt 1 … n).
-VIDEOS = {"holen": 4, "sichten": 5, "stacken": 3, "bearbeiten": 11}
+VIDEOS = {"holen": 4, "sichten": 5, "stacken": 3, "bearbeiten": 11, "teilen": 5}
 
 
 def help_file(topic: str) -> str:
