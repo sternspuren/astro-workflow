@@ -1124,5 +1124,10 @@
  "SHO": "SHO",
  "Hubble-Palette: SII rot, Ha grün, OIII blau": "Hubble palette: SII red, Ha green, OIII blue",
  "HOO": "HOO",
- "Ha rot, OIII grün und blau – fast natürlich wirkend": "Ha red, OIII green and blue – looks almost natural"
+ "Ha rot, OIII grün und blau – fast natürlich wirkend": "Ha red, OIII green and blue – looks almost natural",
+ "eingang aufräumen →": "tidy up inbox →",
+ "Alles liegt schon in den Rohdaten: ZIP-Dateien in den Papierkorb, entpackte Kopien weg, bei »verschieben« auch die Originale im Eingang.": "Everything is already in the raw data: zip files go to the trash, unpacked copies are removed, and with »move« the originals in the inbox as well.",
+ "✔ nichts neues – alle {0} bilder lagen schon in den rohdaten, eingang aufgeräumt": "✔ nothing new – all {0} images were already in the raw data, inbox tidied up",
+ "eingang aufgeräumt": "inbox tidied up",
+ "alle {0} ": "all {0} "
 }

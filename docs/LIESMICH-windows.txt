@@ -1,4 +1,4 @@
-Astro Workflow 3.2 – Windows 10/11 (64 bit)
+Astro Workflow 3.2.1 – Windows 10/11 (64 bit)
 =============================================
 
 Installation

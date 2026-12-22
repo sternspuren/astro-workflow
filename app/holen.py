@@ -825,7 +825,12 @@ class HolenPage(QWidget):
         self.scan_status.setText(txt)
         self.s_scan.set_subtitle(_("{0} gruppen").format(len(self.groups)) + (_(" · {0} hinweise").format(n_hint) if n_hint else ""))
         self.s_scan.set_state("done" if self.groups else "open")
-        self.put_btn.setEnabled(any(g.target != SKIP for g in self.groups))
+        new = any(g.target != SKIP for g in self.groups)
+        only_dups = not new and any(getattr(g, "auto_skipped", False) for g in self.groups)
+        self.put_btn.setText(_("eingang aufräumen →") if only_dups else _("ablegen →"))
+        self.put_btn.setToolTip(_("Alles liegt schon in den Rohdaten: ZIP-Dateien in den Papierkorb, entpackte Kopien weg, "
+                                  "bei »verschieben« auch die Originale im Eingang.") if only_dups else "")
+        self.put_btn.setEnabled(new or only_dups)
 
     def _new_targets(self, known: dict) -> list[str]:
         """Projekte, die in diesem Import neu angelegt werden – in Reihenfolge des ersten Auftretens."""
@@ -940,7 +945,7 @@ class HolenPage(QWidget):
         force = self.force_dups.isChecked()
         if len(g.dups) == g.count:
             what = _("werden trotzdem abgelegt") if force else _("wird übersprungen")
-            return [_("⚠ {0}schon vorhanden: {1} – {2}").format('alle ' + str(g.count) + ' ' if g.count > 1 else '', place, what)]
+            return [_("⚠ {0}schon vorhanden: {1} – {2}").format(_("alle {0} ").format(g.count) if g.count > 1 else '', place, what)]
         what = _("werden trotzdem abgelegt") if force else _("werden übersprungen")
         return [_("⚠ {0} von {1} schon vorhanden: {2} – {3}").format(len(g.dups), g.count, place, what)]
 
@@ -1167,7 +1172,7 @@ class HolenPage(QWidget):
             return
         plan = self.plan()
         self._last_plan = plan
-        if not plan:
+        if not plan and not any(getattr(g, "auto_skipped", False) for g in self.groups):
             return
         move = self.mode.currentIndex() == 0
         self.main.settings.setValue("holen/mode", self.mode.currentIndex())
@@ -1194,10 +1199,7 @@ class HolenPage(QWidget):
                     rem = True if is_temp else (move and f.path.startswith(cfg.eingang + os.sep) if cfg.eingang else False)
                     self._dup_skip.append((f.path, rem))
         if not jobs and self._dup_skip:
-            dialogs.info(self, _("nichts neues"), _("Alle {0} Bilder liegen schon in den Rohdaten.").format(len(self._dup_skip)),
-                         note=_("Es wird nichts abgelegt. Wenn du sie bewusst noch einmal ablegen willst: "
-                              "»dubletten trotzdem ablegen« anhaken."))
-            self._clean_dups()
+            self._tidy_only(len(self._dup_skip))
             return
         self.main.settings.setValue("holen/workcopy", self.workcopy.isChecked())
         n_new = len({g.target for g, _x in plan if g.kind == "light"} - set(ingest.existing_objects(cfg.rohdaten).values()))
@@ -1250,6 +1252,30 @@ class HolenPage(QWidget):
     def _put_progress(self, i, n, name):
         self.put_bar.setValue(i)
         self.put_status.setText(_("{0} von {1}: {2}").format(i, n, name))
+
+    def _tidy_only(self, n: int):
+        """Nichts Neues: nur den Eingang aufräumen – Dubletten, entpackte Kopien und ZIP-Dateien."""
+        self._clean_dups()
+        for z, folder in list(self.extracted.items()):
+            shutil.rmtree(folder, ignore_errors=True)
+            if self.trash_zip.isChecked() and os.path.exists(z):
+                try:
+                    remove_file(z, "trash")
+                    self.main.log(_("ZIP in den Papierkorb: {0}").format(os.path.basename(z)))
+                except Exception as e:
+                    self.main.log(_("ZIP konnte nicht in den Papierkorb: {0}").format(e))
+        self.extracted.clear()
+        self.extra = [p for p in self.extra if os.path.exists(p)]
+        self._remove_empty_dirs(self.main.cfg.eingang)
+        txt = _("✔ nichts neues – alle {0} bilder lagen schon in den rohdaten, eingang aufgeräumt").format(n)
+        _set_state(self.put_status, txt, _("ok"))
+        self.main.log(txt)
+        self.s_put.set_state("done")
+        self.s_put.set_subtitle(_("eingang aufgeräumt"))
+        self.groups = []
+        self.s_scan.set_state("open")
+        self.fill_results()
+        self.refresh_sources()
 
     def _clean_dups(self):
         """Übersprungene Dubletten: entpackte Kopien weg, im Eingang (bei »verschieben«) in den Papierkorb."""
