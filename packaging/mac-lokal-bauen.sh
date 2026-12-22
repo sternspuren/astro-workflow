@@ -64,7 +64,13 @@ say "Pakete installieren (beim ersten Mal einige Minuten)"
 say "App bauen"
 # »….noindex«: Spotlight und die App-Suche übergehen diesen Ordner – sonst taucht die App doppelt auf
 DIST="dist.noindex"
-rm -rf build dist "$DIST"
+# laufende App beenden – sonst lässt macOS ihren Ordner nicht löschen
+osascript -e 'tell application "Astro Workflow" to quit' 2>/dev/null || true
+sleep 1
+for d in build dist "$DIST"; do
+  [ -e "$d" ] || continue
+  rm -rf "$d" 2>/dev/null || { mv "$d" "$HOME/.Trash/$d-$(date +%H%M%S)" 2>/dev/null || die "»$d« lässt sich nicht entfernen – bitte Astro Workflow beenden und den Ordner $REPO/$d von Hand in den Papierkorb legen."; }
+done
 "$VENV/bin/pyinstaller" packaging/astro_workflow.spec --noconfirm --distpath "$DIST" --workpath build --log-level WARN
 APPDIR="$DIST/Astro Workflow.app"
 [ -d "$APPDIR" ] || die "Bauen fehlgeschlagen – siehe Meldungen oben."
@@ -88,8 +94,6 @@ rm -f "$ZIP"
 
 if [ $INSTALL = 1 ]; then
   say "Nach /Applications kopieren"
-  osascript -e 'tell application "Astro Workflow" to quit' 2>/dev/null || true
-  sleep 1
   rm -rf "/Applications/Astro Workflow.app"
   ditto "$APPDIR" "/Applications/Astro Workflow.app"
   echo "Installiert: /Applications/Astro Workflow.app"
