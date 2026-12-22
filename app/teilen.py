@@ -590,7 +590,8 @@ class SharePage(QWidget):
         lat, lon = h.get("SITELAT"), h.get("SITELONG")
         home = self.main.settings.value("share/home_name", "", str)
         place = home if home and (lat is None or near_home(lat, lon, self.main.settings)) else ""
-        if hasattr(self, "f_place") and self.f_place.text().strip():
+        # Ort aus dem Formular nur, wenn er zu diesem Projekt gehört – nicht vom vorigen übernehmen
+        if proj == getattr(self, "_form_proj", None) and self.f_place.text().strip():
             place = self.f_place.text().strip()
         progs = ["Siril"]
         try:
@@ -662,6 +663,7 @@ class SharePage(QWidget):
         if saved.get("description") and saved.get("stack") == self.stack_of(self.src):
             m["description"] = saved["description"]
         self.meta = m
+        self._form_proj = self.proj.currentText()           # ab hier gehört das Formular zu diesem Projekt
         self.f_title.setText(m.get("title", ""))
         self.f_desc.setPlainText(m.get("description", ""))
         self.f_kw.setText(", ".join(m.get("keywords", [])))
