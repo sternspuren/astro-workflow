@@ -6,10 +6,11 @@ from __future__ import annotations
 from i18n import _
 
 import os
+import re
 import subprocess
 import sys
 
-from PySide6.QtCore import Signal
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QFileDialog, QHBoxLayout, QLabel, QLineEdit, QPushButton, QVBoxLayout, QWidget
 
 
@@ -22,6 +23,47 @@ def reveal_in_finder(path: str):
         os.startfile(path)  # type: ignore[attr-defined]
     else:
         subprocess.Popen(["xdg-open", path])
+
+
+_LOG_RE = re.compile(r"\s*\((?:komplette ausgabe|full output): ([^()]+?\.log)\)")
+
+
+def show_status(label: QLabel, text: str):
+    """Statuszeile setzen. Steht darin der Pfad eines Protokolls (»komplette ausgabe: …siril.log«),
+    wird daraus ein Link zum Öffnen und einer zum Zeigen im Finder."""
+    import html
+    m = _LOG_RE.search(text)
+    if not m:
+        label.setTextFormat(Qt.AutoText)
+        label.setText(text)
+        return
+    path = m.group(1).strip()
+    plain = html.escape(text[:m.start()] + text[m.end():]).replace("\n", "<br>")
+    label.setTextFormat(Qt.RichText)
+    label.setTextInteractionFlags(Qt.TextBrowserInteraction)
+    label.setOpenExternalLinks(False)
+    if not label.property("_pathlinks"):
+        label.linkActivated.connect(_open_link)
+        label.setProperty("_pathlinks", True)
+    from urllib.parse import quote
+    q = quote(path)
+    label.setText(f'{plain}<br><a href="open:{q}">{html.escape(_("protokoll öffnen"))}</a>'
+                  f' &nbsp;·&nbsp; <a href="reveal:{q}">{html.escape(_("im finder zeigen"))}</a>')
+
+
+def _open_link(href: str):
+    from urllib.parse import unquote
+    kind, _sep, p = href.partition(":")
+    p = unquote(p)
+    if kind == "open":
+        reveal_in_finder(p)                            # öffnet die Datei mit dem Standardprogramm
+    elif kind == "reveal" and os.path.exists(p):
+        if sys.platform == "darwin":
+            subprocess.Popen(["open", "-R", p])
+        elif sys.platform.startswith("win"):
+            subprocess.Popen(["explorer", "/select,", os.path.normpath(p)])
+        else:
+            reveal_in_finder(os.path.dirname(p))
 
 
 class PathRow(QWidget):

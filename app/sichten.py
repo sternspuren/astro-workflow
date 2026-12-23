@@ -27,7 +27,7 @@ import siril
 from workers import remove_file
 from grob import GrobTab
 from kalib import KalibTab
-from widgets import StepList
+from widgets import StepList, show_status
 
 
 def find_projects(arbeit: str) -> dict[str, list[tuple[str, str, int]]]:
@@ -555,7 +555,7 @@ class SichtenPage(QWidget):
         d = self.prep_cur
         if not ok:
             self.main.log(_("Siril-Fehler bei {0}: {1}").format(d, msg))
-            self.prep_status.setText(_("✖ siril: {0}").format(msg))
+            show_status(self.prep_status, _("✖ siril: {0}").format(msg))
             self.prep_queue = []
             self._prep_finish(failed=True)
             return

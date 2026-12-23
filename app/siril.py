@@ -258,11 +258,13 @@ class SirilRun(QObject):
                 continue
             if re.search(r"\b0 (fehlgeschlagen|failed)", s, re.I):
                 pass                                           # »… 0 fehlgeschlagen« ist eine Erfolgsmeldung
+            elif re.search(r"reading sequence failed, file cannot be opened", s, re.I):
+                pass                                           # Siril sucht erst »img.seq«, findet dann »img_.seq« – harmlos
             elif re.search(r"^(fehler|error)\b|fehler in zeile|error in line|script-ausführung fehlgeschlagen|"
-                           r"script execution failed|nicht gefunden|not found|cannot|could not|kann nicht|"
+                           r"script-ausf.{1,2}hrung fehlgeschlagen|script execution failed|nicht gefunden|not found|cannot|could not|kann nicht|"
                            r"konnte nicht", s, re.I):
                 self.errors.append(s)
-            if re.search(r"script-ausführung erfolgreich|script execution finished successfully", s, re.I):
+            if re.search(r"script-ausf.{1,2}hrung erfolgreich|script execution finished successfully", s, re.I):
                 self.success = True
             self.last = s
             self.line.emit(s)

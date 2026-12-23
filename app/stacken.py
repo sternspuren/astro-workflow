@@ -23,7 +23,7 @@ import imaging
 import siril
 from blink import ImageView
 from sichten import find_projects
-from widgets import ChoiceCards, StepList, reveal_in_finder
+from widgets import ChoiceCards, StepList, reveal_in_finder, show_status
 
 
 def fmt_dur(sec: float) -> str:
@@ -481,7 +481,7 @@ class StackPage(QWidget):
         else:
             txt = _("✖ nicht fertig geworden: {0}").format(msg)
             self.s_run.set_state("warn")
-        self.status.setText(txt)
+        show_status(self.status, txt)
         self.status.setProperty("state", "ok" if ok else "error")
         self.status.style().unpolish(self.status)
         self.status.style().polish(self.status)

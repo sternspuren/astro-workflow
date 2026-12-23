@@ -33,7 +33,7 @@ import kanaele
 import siril
 from blink import ImageView
 from sichten import find_projects
-from widgets import ChoiceCards, StepList, reveal_in_finder
+from widgets import ChoiceCards, StepList, reveal_in_finder, show_status
 
 STEPS = [("stack", _("1 · stack wählen"), _("welcher stack wird bearbeitet")),
          ("crop", _("2 · zuschneiden"), _("ränder vom ausrichten weg")),
@@ -1657,7 +1657,7 @@ class EditPage(QWidget):
             self._status(text, "")
 
     def _status(self, text: str, state: str):
-        self.status.setText(text)
+        show_status(self.status, text)
         self.status.setProperty("state", state)
         self.status.style().unpolish(self.status)
         self.status.style().polish(self.status)
