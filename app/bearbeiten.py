@@ -30,9 +30,10 @@ from PySide6.QtWidgets import (QApplication, QComboBox, QDoubleSpinBox, QFileDia
 import dialogs
 import imaging
 import kanaele
+import mosaik
 import siril
 from blink import ImageView
-from sichten import find_projects
+from sichten import edit_projects, find_projects
 from widgets import ChoiceCards, StepList, reveal_in_finder, show_status
 
 STEPS = [("stack", _("1 · stack wählen"), _("welcher stack wird bearbeitet")),
@@ -474,14 +475,15 @@ class _MixThread(QThread):
     msg = Signal(str)
     done = Signal(bool, str)
 
-    def __init__(self, blocks, preset, out, weights, parent=None):
+    def __init__(self, blocks, preset, out, weights, parent=None, job=None):
         super().__init__(parent)
         self.args = (blocks, preset, out, weights)
+        self.job = job
 
     def run(self):
         blocks, preset, out, weights = self.args
         try:
-            res = kanaele.build(blocks, preset, out, weights, log=self.msg.emit)
+            res = self.job(self.msg.emit) if self.job else kanaele.build(blocks, preset, out, weights, log=self.msg.emit)
             self.done.emit(True, res)
         except Exception as e:                       # noqa: BLE001 – Meldung für die Statuszeile
             self.done.emit(False, str(e))
@@ -677,6 +679,13 @@ class EditPage(QWidget):
         v.addWidget(self.mix_box)
         self.mix_box.setVisible(False)
         self.mix_thread = None
+        mrow = QHBoxLayout()
+        mrow.addStretch(1)
+        self.mosaic_btn = QPushButton(_("mosaik aus mehreren projekten …"))
+        self.mosaic_btn.setToolTip(_("Fertige Stacks benachbarter Himmelsausschnitte (eigene Projekte) zu einem Bild zusammensetzen."))
+        self.mosaic_btn.clicked.connect(self.ask_mosaic)
+        mrow.addWidget(self.mosaic_btn)
+        v.addLayout(mrow)
 
         # 2 · zuschneiden
         _w, v = self._page()
@@ -944,12 +953,11 @@ class EditPage(QWidget):
 
     def reload(self):
         cur = self.proj.currentText() or self.main.settings.value("edit/project", "", str)
-        self.projects = find_projects(self.main.cfg.arbeit)
+        self.projects = edit_projects(self.main.cfg.arbeit, "stacks")
         self.proj.blockSignals(True)
         self.proj.clear()
         for p in self.projects:
-            if os.path.isdir(os.path.join(self.main.cfg.arbeit, p, "stacks")):
-                self.proj.addItem(p)
+            self.proj.addItem(p)
         self.proj.setCurrentIndex(max(0, self.proj.findText(cur)))
         self.proj.blockSignals(False)
         if getattr(self, "_blank", None):                  # nach »neu beginnen«: noch kein Projekt gewählt
@@ -1046,6 +1054,109 @@ class EditPage(QWidget):
             wdg.setVisible(show)
             if lab(wdg):
                 lab(wdg).setVisible(show)
+
+    def ask_mosaic(self):
+        """Stacks aus allen Projekten anbieten, gewählte zu einem Mosaik-Projekt zusammensetzen."""
+        if self.mix_thread is not None or self.run is not None:
+            return
+        from PySide6.QtWidgets import QCheckBox, QLineEdit, QListWidget, QListWidgetItem
+        arbeit = self.main.cfg.arbeit
+        box = QWidget()
+        bv = QVBoxLayout(box)
+        bv.setContentsMargins(0, 0, 0, 0)
+        lst = QListWidget()
+        lst.setMinimumHeight(260)
+        from stacken import stack_facts, fmt_live
+        for proj in sorted(os.listdir(arbeit)) if os.path.isdir(arbeit) else []:
+            sd = os.path.join(arbeit, proj, "stacks")
+            if proj.startswith(("_", ".")) or not os.path.isdir(sd):
+                continue
+            for f in sorted(imaging.list_images(sd), key=os.path.getmtime, reverse=True):
+                cnt, live = stack_facts(f)
+                it = QListWidgetItem(f"{proj} · {os.path.basename(f)}" + (f" · {fmt_live(live)}" if live else ""))
+                it.setData(Qt.UserRole, (proj, f))
+                it.setFlags(it.flags() | Qt.ItemIsUserCheckable)
+                it.setCheckState(Qt.Unchecked)
+                lst.addItem(it)
+        bv.addWidget(lst)
+        name = QLineEdit()
+        name.setPlaceholderText(_("name des neuen projekts"))
+        crop = QCheckBox(_("auf das rechteck zuschneiden, in dem überall daten liegen"))
+        crop.setChecked(True)
+        bv.addWidget(name)
+        bv.addWidget(crop)
+
+        def picked():
+            return [lst.item(i).data(Qt.UserRole) for i in range(lst.count()) if lst.item(i).checkState() == Qt.Checked]
+
+        def upd(*_a):
+            ps = []
+            for p, _f in picked():
+                if p not in ps:
+                    ps.append(p)
+            if not name.isModified():
+                name.setText(mosaik.project_name(ps) if len(ps) > 1 else "")
+        lst.itemChanged.connect(upd)
+        d = dialogs.Dialog(self, _("mosaik zusammensetzen"),
+                           _("Wähle je Panel einen Stack – noch linear, also direkt aus »stacken«, gleicher Filter. "
+                             "Die Panels müssen sich etwas überlappen (10–30 %)."),
+                           content=box, note=_("Ausgerichtet wird an den Sternen in der Überlappung. Das Mosaik wird ein eigenes Projekt "
+                                               "mit nur diesem Stack; die Panel-Projekte bleiben unverändert."),
+                           buttons=[(_("abbrechen"), "no"), (_("zusammensetzen →"), "go")])
+        while True:
+            if d.run() != "go":
+                return
+            sel = picked()
+            proj = re.sub(r"[^a-z0-9-]+", "-", name.text().strip().lower()).strip("-")
+            if len(sel) < 2:
+                dialogs.warn(self, _("mindestens zwei stacks wählen"))
+                continue
+            if not proj:
+                dialogs.warn(self, _("bitte einen namen für das mosaik-projekt eingeben"))
+                continue
+            break
+        out = mosaik.out_path(arbeit, proj)
+        self.mosaic_btn.setEnabled(False)
+        self.mix_btn.setEnabled(False)
+        self.proj.setEnabled(False)
+        self._busy(True, _("mosaik wird zusammengesetzt …"))
+        self.cancel_btn.setVisible(False)
+        self.bar.setRange(0, 0)
+        self.main.log(_("── mosaik zusammensetzen: {0}").format(", ".join(os.path.basename(f) for _p, f in sel)))
+        self._mosaic_project = proj
+        self.mix_thread = _MixThread(None, None, out, None, self, job=lambda log: mosaik.build([f for _p, f in sel], out, crop.isChecked(), log=log))
+        self.mix_thread.msg.connect(lambda m: (self.main.log("   " + m), self._status(m, "")))
+        self.mix_thread.done.connect(self._mosaic_done)
+        self.mix_thread.start()
+
+    def _mosaic_done(self, ok: bool, result: str):
+        self.mosaic_btn.setEnabled(True)
+        if ok:
+            self._want = result
+            self.main.settings.setValue("edit/project", self._mosaic_project)
+            self.mix_thread.wait()
+            self.mix_thread = None
+            self._busy(False)
+            self.bar.setRange(0, 100)
+            self.mix_btn.setEnabled(True)
+            self.proj.setEnabled(True)
+            self.proj.blockSignals(True)
+            self.proj.clear()
+            self.proj.blockSignals(False)
+            self.reload()
+            self.proj.setCurrentIndex(max(0, self.proj.findText(self._mosaic_project)))
+            self._want = result
+            self.fill_stacks()
+            self._status(_("✔ mosaik fertig: {0} – weiter wie mit jedem stack").format(os.path.basename(result)), "ok")
+        else:
+            self.mix_thread.wait()
+            self.mix_thread = None
+            self._busy(False)
+            self.bar.setRange(0, 100)
+            self.mix_btn.setEnabled(True)
+            self.proj.setEnabled(True)
+            self._status(_("✖ mosaik nicht möglich: {0}").format(result), "error")
+            self.main.log(_("Mosaik nicht möglich: {0}").format(result))
 
     def start_mix(self):
         if self.mix_thread is not None or self.run is not None or not self.mix_cards:

@@ -30,6 +30,14 @@ from kalib import KalibTab
 from widgets import StepList, show_status
 
 
+def edit_projects(arbeit: str, sub: str) -> list[str]:
+    """Projekte mit Unterordner »sub« (stacks / bearbeiten) – auch solche ohne Rohdaten, z. B. Mosaike."""
+    if not arbeit or nas.probe(arbeit, timeout=2.0) != nas.OK:
+        return []
+    return [p for p in sorted(os.listdir(arbeit))
+            if not p.startswith(("_", ".")) and os.path.isdir(os.path.join(arbeit, p, sub))]
+
+
 def find_projects(arbeit: str) -> dict[str, list[tuple[str, str, int]]]:
     """objekt → [(lights-ordner, anzeigetext, anzahl)] aus dem Arbeitsvorrat."""
     out: dict[str, list] = {}

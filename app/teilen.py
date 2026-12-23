@@ -30,7 +30,7 @@ import dialogs
 import imaging
 from bearbeiten import OUTNAME, STRETCHED, read_fits, to_pixmap
 from blink import ImageView
-from sichten import find_projects
+from sichten import edit_projects, find_projects
 from widgets import StepList, reveal_in_finder
 
 STEPS = [("pick", _("1 · bild wählen"), _("fertiges bild aus »bearbeiten«")),
@@ -473,12 +473,11 @@ class SharePage(QWidget):
 
     def reload(self):
         cur = self.proj.currentText() or self.main.settings.value("share/project", "", str)
-        self.projects = find_projects(self.main.cfg.arbeit)
+        self.projects = edit_projects(self.main.cfg.arbeit, "bearbeiten")
         self.proj.blockSignals(True)
         self.proj.clear()
         for p in self.projects:
-            if os.path.isdir(os.path.join(self.main.cfg.arbeit, p, "bearbeiten")):
-                self.proj.addItem(p)
+            self.proj.addItem(p)
         self.proj.setCurrentIndex(max(0, self.proj.findText(cur)))
         self.proj.blockSignals(False)
         if getattr(self, "_blank", None):                  # nach »neu beginnen«: noch kein Projekt gewählt

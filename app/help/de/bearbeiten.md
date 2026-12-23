@@ -20,6 +20,8 @@ Welcher Stack wird bearbeitet? Jeder Stack hat seinen eigenen Arbeitsstand. Die 
 - Bei Mischungen aus Mono-Kanälen und bei HOO/SHO stellt »farbe« auf »nur hintergrund neutral«, weil die Katalog-Farbkalibrierung für das Breitbandbild einer Farbkamera gedacht ist.
 - L (Luminanz) wird noch nicht eingemischt.
 
+**mosaik aus mehreren projekten …** setzt fertige Stacks benachbarter Himmelsausschnitte zusammen, z. B. die zwei Panels eines 2×1-Mosaiks. Jedes Panel bleibt ein eigenes Projekt und wird ganz normal gestackt. Hier wählst du je Panel den linearen Stack aus (gleicher Filter, 10–30 % Überlappung). Die App richtet die Panels an den Sternen in der Überlappung aus, gleicht Hintergrund und Helligkeit an, blendet weich über und schneidet auf das Rechteck zu, in dem überall Daten liegen. Das Mosaik wird ein neues Projekt (z. B. »propus-tv-geminorum-mosaik«) und durchläuft danach alle Schritte wie jeder Stack – den Gradienten am besten erst am ganzen Mosaik entfernen.
+
 ## 2 · zuschneiden
 
 Schneidet die Ränder ab, die beim Ausrichten der Nächte entstanden sind – **vor** dem Gradienten, damit die Kanten das Hintergrundmodell nicht stören. Die App findet leere Ränder selbst; mit »zusätzlich rundum« schneidest du etwas mehr ab, z. B. gegen rauschige Kanten bei »ganze fläche«.

@@ -20,6 +20,8 @@ Which stack are you processing? Each stack keeps its own progress. The **project
 - For blends of mono channels and for HOO/SHO, »colour« switches to »neutral background only«, because catalogue colour calibration is meant for the broadband image of a colour camera.
 - L (luminance) is not blended in yet.
 
+**mosaic from several projects …** combines finished stacks of neighbouring sky areas, e.g. the two panels of a 2×1 mosaic. Each panel stays a project of its own and is stacked as usual. Here you pick each panel's linear stack (same filter, 10–30 % overlap). The app aligns the panels on the stars in the overlap, matches background and brightness, blends softly and crops to the rectangle with data everywhere. The mosaic becomes a new project (e.g. »propus-tv-geminorum-mosaik«) and then goes through all steps like any stack – best remove the gradient on the whole mosaic.
+
 ## 2 · crop
 
 Cuts off the edges left over from aligning the nights – **before** the gradient, so the edges don't disturb the background model. The app finds empty edges itself; »additionally all round« cuts a bit more, e.g. against noisy edges with »whole area«.
